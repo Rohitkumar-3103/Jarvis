@@ -894,11 +894,19 @@
                 <div id="oauth-accounts-list" class="flex flex-col gap-2 max-h-44 overflow-y-auto"></div>
 
                 <!-- Add / Check Another Account Toggle -->
-                <button type="button" id="oauth-use-another-btn" class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-xs text-gray-200 font-mono">
+                <button type="button" id="oauth-use-another-btn" class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-xs text-gray-200 font-mono cursor-pointer">
                     <span class="w-7 h-7 rounded-full bg-[var(--color-cyan)]/15 text-[var(--color-cyan)] flex items-center justify-center text-xs shrink-0">
                         <i class="fa-solid fa-user-plus"></i>
                     </span>
                     <span id="oauth-use-another-label">Use another Google account</span>
+                </button>
+
+                <!-- Remove an Account Toggle -->
+                <button type="button" id="oauth-remove-mode-btn" class="hidden items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-500/40 transition text-xs text-gray-300 font-mono cursor-pointer">
+                    <span class="w-7 h-7 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center text-xs shrink-0">
+                        <i class="fa-solid fa-user-minus"></i>
+                    </span>
+                    <span id="oauth-remove-mode-label">Remove an account</span>
                 </button>
 
                 <!-- Custom Account Check Form -->
@@ -1752,6 +1760,7 @@
 
         // Social OAuth Handler (Google & GitHub) — Manual Account Chooser (No Auto-Login)
         let activeOAuthProvider = 'Google';
+        let isOAuthRemoveMode = false;
 
         const socialIcons = document.querySelectorAll('.social-icon');
         socialIcons.forEach(icon => {
@@ -1794,8 +1803,25 @@
             localStorage.setItem(getStorageKeyForProvider(provider), JSON.stringify(accounts.slice(0, 5)));
         }
 
-        function openOAuthAccountChooser(provider) {
+        function removeProviderAccount(provider, email) {
+            const remaining = getSavedProviderAccounts(provider).filter(
+                a => a.email.toLowerCase() !== email.toLowerCase()
+            );
+            localStorage.setItem(getStorageKeyForProvider(provider), JSON.stringify(remaining));
+
+            // If the removed email matches jarvis_user, clear jarvis_user so it doesn't re-populate
+            try {
+                const current = JSON.parse(localStorage.getItem('jarvis_user') || 'null');
+                if (current && current.email && current.email.toLowerCase() === email.toLowerCase()) {
+                    localStorage.removeItem('jarvis_user');
+                    localStorage.removeItem('jarvis_auth_token');
+                }
+            } catch (_) {}
+        }
+
+        function openOAuthAccountChooser(provider, keepRemoveMode = false) {
             activeOAuthProvider = provider;
+            if (!keepRemoveMode) isOAuthRemoveMode = false;
             const isGitHub = provider.toLowerCase() === 'github';
             const iconClass = isGitHub ? 'fa-github' : 'fa-google';
 
@@ -1810,6 +1836,8 @@
             const useAnotherLabel = document.getElementById('oauth-use-another-label');
             const emailLabel = document.getElementById('oauth-custom-email-label');
             const emailInput = document.getElementById('oauth-custom-email');
+            const removeBtn = document.getElementById('oauth-remove-mode-btn');
+            const removeLabel = document.getElementById('oauth-remove-mode-label');
 
             if (!overlay || !chooser || !verifying || !listEl) return;
 
@@ -1818,7 +1846,7 @@
                     ? '<i class="fab fa-github text-white"></i>'
                     : '<i class="fab fa-google text-red-500"></i>';
             }
-            if (heading) heading.textContent = `Choose a ${provider} Account`;
+            if (heading) heading.textContent = isOAuthRemoveMode ? `Remove a ${provider} Account` : `Choose a ${provider} Account`;
             if (useAnotherLabel) useAnotherLabel.textContent = `Use another ${provider} account`;
             if (emailLabel) emailLabel.textContent = isGitHub ? 'GitHub Email' : 'Google Email';
             if (emailInput) emailInput.placeholder = isGitHub ? 'username@users.noreply.github.com' : 'example@gmail.com';
@@ -1833,11 +1861,23 @@
             listEl.innerHTML = '';
 
             if (accounts.length === 0) {
+                isOAuthRemoveMode = false;
+                if (removeBtn) {
+                    removeBtn.classList.add('hidden');
+                    removeBtn.classList.remove('flex');
+                }
                 if (customForm) {
                     customForm.classList.remove('hidden');
                     customForm.classList.add('flex');
                 }
             } else {
+                if (removeBtn) {
+                    removeBtn.classList.remove('hidden');
+                    removeBtn.classList.add('flex');
+                }
+                if (removeLabel) {
+                    removeLabel.textContent = isOAuthRemoveMode ? 'Done removing accounts' : 'Remove an account';
+                }
                 if (customForm) {
                     customForm.classList.add('hidden');
                     customForm.classList.remove('flex');
@@ -1845,22 +1885,42 @@
                 accounts.forEach(acc => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-white/5 hover:bg-[var(--color-cyan)]/15 border border-white/10 hover:border-[var(--color-cyan)]/50 transition cursor-pointer';
+                    btn.className = isOAuthRemoveMode
+                        ? 'flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 transition cursor-pointer'
+                        : 'flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-white/5 hover:bg-[var(--color-cyan)]/15 border border-white/10 hover:border-[var(--color-cyan)]/50 transition cursor-pointer';
                     const initial = (acc.name || acc.email || provider.charAt(0)).trim().charAt(0).toUpperCase();
+                    const rightIcon = isOAuthRemoveMode
+                        ? '<i class="fa-solid fa-circle-minus text-sm text-red-400"></i>'
+                        : '<i class="fa-solid fa-chevron-right text-[10px] text-gray-500"></i>';
                     btn.innerHTML = `
                         <span class="w-8 h-8 rounded-full bg-[var(--color-cyan)]/20 text-[var(--color-cyan)] border border-[var(--color-cyan)]/40 flex items-center justify-center font-hud text-xs font-bold shrink-0">${initial}</span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-xs font-semibold text-white truncate">${acc.name}</span>
                             <span class="block text-[10px] text-gray-400 font-mono truncate">${acc.email}</span>
                         </span>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-gray-500"></i>
+                        ${rightIcon}
                     `;
-                    btn.addEventListener('click', () => triggerOAuth(provider, acc.name, acc.email, iconClass));
+                    btn.addEventListener('click', () => {
+                        if (isOAuthRemoveMode) {
+                            removeProviderAccount(provider, acc.email);
+                            openOAuthAccountChooser(provider, true);
+                        } else {
+                            triggerOAuth(provider, acc.name, acc.email, iconClass);
+                        }
+                    });
                     listEl.appendChild(btn);
                 });
             }
 
             overlay.classList.remove('hidden');
+        }
+
+        const removeModeBtn = document.getElementById('oauth-remove-mode-btn');
+        if (removeModeBtn) {
+            removeModeBtn.addEventListener('click', () => {
+                isOAuthRemoveMode = !isOAuthRemoveMode;
+                openOAuthAccountChooser(activeOAuthProvider, true);
+            });
         }
 
         const oauthCloseBtn = document.getElementById('oauth-close-btn');
