@@ -7,6 +7,7 @@ import base64
 import numpy as np
 import json
 import os
+import re
 import hashlib
 import random
 import smtplib
@@ -137,6 +138,23 @@ def save_users_db(db):
     with open(DB_PATH, 'w', encoding='utf-8') as f:
         json.dump(db, f, indent=4)
 
+def _find_local_user(db, identifier):
+    """Find a user record in users.json by username key or email (case-insensitive)."""
+    ident = (identifier or "").strip().lower()
+    if not ident:
+        return None, None
+    users = db.get('users', {})
+    if ident in users:
+        return ident, users[ident]
+    for key, udata in users.items():
+        if str(key).strip().lower() == ident:
+            return key, udata
+        if str(udata.get('username', '')).strip().lower() == ident:
+            return key, udata
+        if str(udata.get('email', '')).strip().lower() == ident:
+            return key, udata
+    return None, None
+
 def send_email_otp(target_email, otp_code):
     if is_testing_mode():
         print(f"\n[TESTING MODE] Simulated Email OTP to {target_email}: {otp_code}")
@@ -266,7 +284,7 @@ def register_user():
         username = data['username'].strip().lower()
         password = data['password']
         fullname = data['fullname'].strip()
-        email = data['email'].strip()
+        email = data['email'].strip().lower()
         phone = data['phone'].strip()
         avatar = data.get('avatar', 'assets/images/avatar.png')
 
@@ -278,14 +296,18 @@ def register_user():
         # Check duplicate username/email in active database
         mongo_col = get_mongo_collection()
         if mongo_col is not None:
-            if mongo_col.find_one({"username": username}):
+            if mongo_col.find_one({"username": {"$regex": f"^{re.escape(username)}$", "$options": "i"}}):
                 return jsonify({"status": "error", "message": "User identifier already registered in MongoDB."}), 400
-            if mongo_col.find_one({"email": email}):
+            if mongo_col.find_one({"email": {"$regex": f"^{re.escape(email)}$", "$options": "i"}}):
                 return jsonify({"status": "error", "message": "Email address already registered in MongoDB."}), 400
         else:
             db = get_users_db()
-            if username in db['users']:
+            existing_key, _ = _find_local_user(db, username)
+            if existing_key:
                 return jsonify({"status": "error", "message": "User identifier already registered in local cache."}), 400
+            existing_email_key, _ = _find_local_user(db, email)
+            if existing_email_key:
+                return jsonify({"status": "error", "message": "Email address already registered in local cache."}), 400
 
         # Generate 6-digit OTP
         otp_code = f"{random.randint(100000, 999999)}"
@@ -347,30 +369,37 @@ def login_user():
         user_role = "Terminal User"
         user_avatar = "assets/images/avatar.png"
 
-        # 1. Query MongoDB first if active
+        # 1. Query MongoDB first if active (case-insensitive username or email)
         mongo_col = get_mongo_collection()
         if mongo_col is not None:
-            mongo_user = mongo_col.find_one({"$or": [{"email": username}, {"username": username}]})
+            mongo_user = mongo_col.find_one({
+                "$or": [
+                    {"email": {"$regex": f"^{re.escape(username)}$", "$options": "i"}},
+                    {"username": {"$regex": f"^{re.escape(username)}$", "$options": "i"}}
+                ]
+            })
             if mongo_user:
                 stored_pass = mongo_user.get("password_hash") or mongo_user.get("password") or ""
                 if verify_password(stored_pass, password):
                     user_found = True
                     user_fullname = mongo_user.get("fullname") or mongo_user.get("username", username).upper()
                     user_email = mongo_user.get("email", "")
+                    user_phone = mongo_user.get("phone", "+1234567890")
                     username = mongo_user.get("username", username)
                     user_role = "Terminal User"
                     user_avatar = mongo_user.get("avatar", "assets/images/avatar.png")
                 else:
                     return jsonify({"status": "denied", "message": "Security vector mismatch. Access denied."}), 401
 
-        # 2. Fallback to local users.json
+        # 2. Fallback to local users.json (matches username OR email)
         if not user_found:
             db = get_users_db()
-            if username in db['users']:
-                user = db['users'][username]
+            matched_key, user = _find_local_user(db, username)
+            if user:
                 stored_pass = user.get('password_hash') or user.get('password') or ""
                 if verify_password(stored_pass, password):
                     user_found = True
+                    username = user.get('username', matched_key)
                     user_fullname = user.get('fullname', username)
                     user_email = user.get('email', '')
                     user_phone = user.get('phone', '')
@@ -443,33 +472,34 @@ def verify_otp():
             if mongo_col is not None:
                 max_user = mongo_col.find_one(sort=[("unique_id", -1)])
                 c = (max_user["unique_id"] + 1) if (max_user and "unique_id" in max_user) else 1
-                
-                # Check if user already exists
+
                 if not mongo_col.find_one({"$or": [{"username": user_data["username"]}, {"email": user_data["email"]}]}):
                     mongo_col.insert_one({
                         "unique_id": c,
-                        "email": user_data["email"],
+                        "email": user_data["email"].lower(),
                         "username": user_data["username"],
-                        "password": user_data.get("password_raw", user_data["password"]),
-                        "passwordConf": user_data.get("password_raw", user_data["password"]),
+                        "password": user_data.get("password_hash") or generate_password_hash(user_data.get("password", "")),
+                        "password_hash": user_data.get("password_hash") or generate_password_hash(user_data.get("password", "")),
                         "fullname": user_data["fullname"],
+                        "phone": user_data.get("phone", ""),
                         "avatar": user_data.get("avatar", "assets/images/avatar.png"),
                         "createdAt": datetime.datetime.now(datetime.timezone.utc)
                     })
-            else:
-                db = get_users_db()
-                pass_hash = user_data.get("password_hash") or generate_password_hash(user_data.get("password", ""))
-                db['users'][user_data["username"]] = {
-                    "username": user_data["username"],
-                    "password": pass_hash,
-                    "password_hash": pass_hash,
-                    "fullname": user_data["fullname"],
-                    "email": user_data["email"],
-                    "phone": user_data["phone"],
-                    "role": user_data["role"],
-                    "avatar": user_data.get("avatar", "assets/images/avatar.png")
-                }
-                save_users_db(db)
+
+            # Always sync to local users.json so email/username login works even offline
+            db = get_users_db()
+            pass_hash = user_data.get("password_hash") or generate_password_hash(user_data.get("password", ""))
+            db['users'][user_data["username"]] = {
+                "username": user_data["username"],
+                "password": pass_hash,
+                "password_hash": pass_hash,
+                "fullname": user_data["fullname"],
+                "email": user_data["email"].lower(),
+                "phone": user_data.get("phone", ""),
+                "role": user_data["role"],
+                "avatar": user_data.get("avatar", "assets/images/avatar.png")
+            }
+            save_users_db(db)
 
         # Clear pending session keys
         keys_to_delete = [k for k, v in pending_sessions.items() if v == session_record]
@@ -608,3 +638,126 @@ def get_db_status():
             "is_cloud": False,
             "message": "Running on local secure storage. To connect MongoDB Atlas, set MONGO_URI in .env."
         })
+
+
+@auth_api.route('/api/auth/forgot-password', methods=['POST'])
+def forgot_password():
+    """Initiate password reset by verifying username/email exists and dispatching an OTP."""
+    try:
+        data = request.get_json() or {}
+        identifier = (data.get('identifier') or data.get('username') or data.get('email') or '').strip().lower()
+        if not identifier:
+            return jsonify({"status": "error", "message": "Username or email is required."}), 400
+
+        target_user = None
+        mongo_col = get_mongo_collection()
+        if mongo_col is not None:
+            mongo_user = mongo_col.find_one({
+                "$or": [
+                    {"email": {"$regex": f"^{re.escape(identifier)}$", "$options": "i"}},
+                    {"username": {"$regex": f"^{re.escape(identifier)}$", "$options": "i"}}
+                ]
+            })
+            if mongo_user:
+                target_user = {
+                    "username": mongo_user.get("username", identifier),
+                    "email": mongo_user.get("email", ""),
+                    "phone": mongo_user.get("phone", ""),
+                    "fullname": mongo_user.get("fullname", identifier)
+                }
+
+        if not target_user:
+            db = get_users_db()
+            matched_key, local_user = _find_local_user(db, identifier)
+            if local_user:
+                target_user = {
+                    "username": local_user.get("username", matched_key),
+                    "email": local_user.get("email", ""),
+                    "phone": local_user.get("phone", ""),
+                    "fullname": local_user.get("fullname", matched_key)
+                }
+
+        if not target_user:
+            return jsonify({"status": "error", "message": "Account not found in database. Please Sign Up first."}), 404
+
+        otp_code = f"{random.randint(100000, 999999)}"
+        session_obj = {
+            "otp": otp_code,
+            "action": "reset_password",
+            "user_data": target_user
+        }
+        pending_sessions[target_user["username"].lower()] = session_obj
+        if target_user.get("email"):
+            pending_sessions[target_user["email"].lower()] = session_obj
+        pending_sessions[identifier] = session_obj
+
+        if target_user.get("email"):
+            send_email_otp(target_user["email"], otp_code)
+        if target_user.get("phone"):
+            send_sms_otp(target_user["phone"], otp_code)
+
+        return jsonify({
+            "status": "otp_required",
+            "success": True,
+            "message": "Verification OTP dispatched for password reset.",
+            "username": target_user["username"],
+            "email": target_user.get("email", ""),
+            "otp_code": otp_code
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@auth_api.route('/api/auth/reset-password', methods=['POST'])
+def reset_password():
+    """Verify OTP and update user password in MongoDB and local users.json."""
+    try:
+        data = request.get_json() or {}
+        identifier = (data.get('identifier') or data.get('username') or data.get('email') or '').strip().lower()
+        otp = str(data.get('otp', '')).strip()
+        new_password = data.get('new_password') or data.get('password') or ''
+
+        if not identifier or not otp or not new_password:
+            return jsonify({"status": "error", "message": "Identifier, OTP, and new password are required."}), 400
+        if len(new_password) < 4:
+            return jsonify({"status": "error", "message": "New password must be at least 4 characters."}), 400
+
+        session_record = pending_sessions.get(identifier)
+        if not session_record or session_record.get("action") != "reset_password":
+            return jsonify({"status": "error", "message": "No active password reset session. Request a new OTP."}), 400
+        if session_record.get("otp") != otp:
+            return jsonify({"status": "error", "message": "Invalid verification OTP."}), 400
+
+        target_username = session_record["user_data"]["username"].lower()
+        target_email = (session_record["user_data"].get("email") or "").lower()
+        new_hash = generate_password_hash(new_password)
+
+        mongo_col = get_mongo_collection()
+        if mongo_col is not None:
+            mongo_col.update_one(
+                {"$or": [
+                    {"username": {"$regex": f"^{re.escape(target_username)}$", "$options": "i"}},
+                    {"email": {"$regex": f"^{re.escape(target_email)}$", "$options": "i"}}
+                ]},
+                {"$set": {"password": new_hash, "password_hash": new_hash}}
+            )
+
+        db = get_users_db()
+        matched_key, local_user = _find_local_user(db, target_username)
+        if not local_user and target_email:
+            matched_key, local_user = _find_local_user(db, target_email)
+        if local_user:
+            local_user["password"] = new_hash
+            local_user["password_hash"] = new_hash
+            save_users_db(db)
+
+        for k in [k for k, v in pending_sessions.items() if v == session_record]:
+            del pending_sessions[k]
+
+        return jsonify({
+            "status": "success",
+            "success": True,
+            "message": "Password verified and updated. You may now log in with your new password."
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
