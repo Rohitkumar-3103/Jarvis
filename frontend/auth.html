@@ -178,6 +178,13 @@
             z-index: 2;
         }
 
+        #oauth-custom-form {
+            padding: 0.75rem 0 0 0;
+            max-height: none;
+            overflow: visible;
+            transition: none;
+        }
+
         .form-label {
             font-size: 0.76rem;
             font-weight: 500;
@@ -606,10 +613,13 @@
                 
                 <!-- SIGN IN FORM (DIRECT INSTANT LOGIN NO OTP) -->
                 <form action="#" class="sign-in-form" id="login-form" onsubmit="event.preventDefault();">
-                    <!-- GOOGLE OAUTH BUTTON -->
-                    <div class="social-media mb-3">
+                    <!-- GOOGLE & GITHUB OAUTH BUTTONS -->
+                    <div class="social-media mb-3 flex flex-col gap-2 w-full">
                         <a href="#" class="social-icon" data-provider="Google">
                             <i class="fab fa-google text-red-500 mr-2"></i> Continue with Google
+                        </a>
+                        <a href="#" class="social-icon" data-provider="GitHub">
+                            <i class="fab fa-github mr-2"></i> Continue with GitHub
                         </a>
                     </div>
 
@@ -656,10 +666,13 @@
 
                 <!-- SIGN UP FORM (REGISTER - REQUIRES OTP VERIFICATION) -->
                 <form action="#" class="sign-up-form" id="signup-form" onsubmit="event.preventDefault();">
-                    <!-- GOOGLE OAUTH BUTTON -->
-                    <div class="social-media mb-3">
+                    <!-- GOOGLE & GITHUB OAUTH BUTTONS -->
+                    <div class="social-media mb-3 flex flex-col gap-2 w-full">
                         <a href="#" class="social-icon" data-provider="Google">
                             <i class="fab fa-google text-red-500 mr-2"></i> Continue with Google
+                        </a>
+                        <a href="#" class="social-icon" data-provider="GitHub">
+                            <i class="fab fa-github mr-2"></i> Continue with GitHub
                         </a>
                     </div>
 
@@ -850,31 +863,80 @@
         </div>
     </div>
 
-    <!-- Holographic OAuth Modal Gateway Overlay -->
+    <!-- Holographic Google Account Chooser & OAuth Modal Overlay -->
     <div class="fixed inset-0 bg-black/85 backdrop-filter backdrop-blur-md z-50 flex items-center justify-center hidden" id="oauth-overlay" style="background: rgba(2, 5, 12, 0.9);">
-        <div class="glass-panel max-w-sm w-full p-8 rounded-2xl flex flex-col items-center gap-6 relative">
+        <div class="glass-panel max-w-sm w-full p-6 rounded-2xl flex flex-col gap-4 relative">
             <div class="scanner-corner top-left"></div>
             <div class="scanner-corner top-right"></div>
             <div class="scanner-corner bottom-left"></div>
             <div class="scanner-corner bottom-right"></div>
-            <div class="w-16 h-16 rounded-full border-2 border-dashed border-[var(--color-cyan)] flex items-center justify-center text-2xl text-[var(--color-cyan)] animate-spin" id="oauth-spinner">
-                <i class="fa-solid fa-circle-notch"></i>
+
+            <!-- Close Button -->
+            <button type="button" id="oauth-close-btn" class="absolute top-3 right-3 text-gray-400 hover:text-white text-sm w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition" title="Cancel">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Step 1: Account Chooser / Account Check -->
+            <div id="oauth-chooser" class="flex flex-col gap-3 w-full">
+                <div class="flex items-center gap-3 pb-2.5 border-b border-white/10 pr-8">
+                    <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-base shrink-0" id="oauth-chooser-badge">
+                        <i class="fab fa-google text-red-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-hud text-xs font-semibold tracking-wider text-white uppercase" id="oauth-chooser-heading">Choose a Google Account</h3>
+                        <p class="text-[11px] text-gray-400 font-mono">to continue to J.A.R.V.I.S.</p>
+                    </div>
+                </div>
+
+                <!-- Saved Accounts List -->
+                <div id="oauth-accounts-list" class="flex flex-col gap-2 max-h-44 overflow-y-auto"></div>
+
+                <!-- Add / Check Another Account Toggle -->
+                <button type="button" id="oauth-use-another-btn" class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-xs text-gray-200 font-mono">
+                    <span class="w-7 h-7 rounded-full bg-[var(--color-cyan)]/15 text-[var(--color-cyan)] flex items-center justify-center text-xs shrink-0">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </span>
+                    <span id="oauth-use-another-label">Use another Google account</span>
+                </button>
+
+                <!-- Custom Account Check Form -->
+                <form id="oauth-custom-form" class="hidden flex-col gap-2.5 border-t border-white/10 w-full">
+                    <div class="w-full">
+                        <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Full Name</label>
+                        <input type="text" id="oauth-custom-name" placeholder="e.g. Rohit Kumar Gupta" class="w-full px-3 py-2.5 rounded-lg bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-[var(--color-cyan)]" required />
+                    </div>
+                    <div class="w-full">
+                        <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1" id="oauth-custom-email-label">Google Email</label>
+                        <input type="email" id="oauth-custom-email" placeholder="example@gmail.com" class="w-full px-3 py-2.5 rounded-lg bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-[var(--color-cyan)]" required />
+                    </div>
+                    <p id="oauth-custom-error" class="hidden text-[11px] text-red-400 font-mono"></p>
+                    <button type="submit" class="w-full py-2.5 mt-1 rounded-lg bg-[var(--color-cyan)] text-black font-hud text-xs font-bold tracking-wider uppercase hover:opacity-90 transition cursor-pointer">
+                        Verify &amp; Continue
+                    </button>
+                </form>
             </div>
-            <div class="text-center">
-                <h3 class="font-hud text-sm font-semibold tracking-wider text-white uppercase" id="oauth-title">SECURE GATEWAY</h3>
-                <p class="text-xs text-gray-500 mt-2 font-mono" id="oauth-status">ESTABLISHING ENCRYPTED INTENT LINK...</p>
-            </div>
-            <div class="hidden flex-col items-center gap-3 w-full bg-black/40 border border-white/5 p-4 rounded-xl font-mono text-xs" id="oauth-profile">
-                <div class="w-12 h-12 rounded-full bg-[var(--color-cyan)]/20 flex items-center justify-center text-xl text-[var(--color-cyan)] border border-[var(--color-cyan)]/40" id="oauth-avatar-icon">
-                    <i class="fa-solid fa-user-astronaut"></i>
+
+            <!-- Step 2: Verifying Selected Account -->
+            <div id="oauth-verifying" class="hidden flex-col items-center gap-5 py-2">
+                <div class="w-16 h-16 rounded-full border-2 border-dashed border-[var(--color-cyan)] flex items-center justify-center text-2xl text-[var(--color-cyan)] animate-spin" id="oauth-spinner">
+                    <i class="fa-solid fa-circle-notch"></i>
                 </div>
                 <div class="text-center">
-                    <div class="font-bold text-white" id="oauth-profile-name">Stark Associate</div>
-                    <div class="text-gray-500 text-[10px]" id="oauth-profile-email">associate@starkindustries.com</div>
+                    <h3 class="font-hud text-sm font-semibold tracking-wider text-white uppercase" id="oauth-title">GOOGLE GATEWAY</h3>
+                    <p class="text-xs text-gray-500 mt-2 font-mono" id="oauth-status">VERIFYING SELECTED ACCOUNT...</p>
                 </div>
-            </div>
-            <div class="w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
-                <div class="bg-[var(--color-cyan)] h-1.5 w-0 transition-all duration-300" id="oauth-progress-bar"></div>
+                <div class="hidden flex-col items-center gap-3 w-full bg-black/40 border border-white/5 p-4 rounded-xl font-mono text-xs" id="oauth-profile">
+                    <div class="w-12 h-12 rounded-full bg-[var(--color-cyan)]/20 flex items-center justify-center text-xl text-[var(--color-cyan)] border border-[var(--color-cyan)]/40" id="oauth-avatar-icon">
+                        <i class="fa-brands fa-google"></i>
+                    </div>
+                    <div class="text-center">
+                        <div class="font-bold text-white" id="oauth-profile-name">Associate</div>
+                        <div class="text-gray-500 text-[10px]" id="oauth-profile-email">user@gmail.com</div>
+                    </div>
+                </div>
+                <div class="w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-[var(--color-cyan)] h-1.5 w-0 transition-all duration-300" id="oauth-progress-bar"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1629,17 +1691,169 @@
             });
         }
 
-        // Google Social OAuth Handler ONLY
+        // Social OAuth Handler (Google & GitHub) — Manual Account Chooser (No Auto-Login)
+        let activeOAuthProvider = 'Google';
+
         const socialIcons = document.querySelectorAll('.social-icon');
         socialIcons.forEach(icon => {
             icon.addEventListener('click', (e) => {
                 e.preventDefault();
-                triggerOAuth('Google', 'Google Associate', 'google.associate@starkindustries.com', 'fa-google');
+                const provider = icon.dataset.provider || 'Google';
+                openOAuthAccountChooser(provider);
             });
         });
 
-        function triggerOAuth(provider, defaultName, defaultEmail, iconClass) {
+        function getStorageKeyForProvider(provider) {
+            return provider.toLowerCase() === 'github' ? 'jarvis_github_accounts' : 'jarvis_google_accounts';
+        }
+
+        function getSavedProviderAccounts(provider) {
+            let accounts = [];
+            try {
+                const stored = JSON.parse(localStorage.getItem(getStorageKeyForProvider(provider)) || '[]');
+                if (Array.isArray(stored)) accounts = stored;
+            } catch (_) {}
+
+            try {
+                const current = JSON.parse(localStorage.getItem('jarvis_user') || 'null');
+                if (current && current.email && current.email.includes('@') &&
+                    !accounts.some(a => a.email.toLowerCase() === current.email.toLowerCase())) {
+                    accounts.unshift({
+                        name: current.fullname || current.username || current.email.split('@')[0],
+                        email: current.email
+                    });
+                }
+            } catch (_) {}
+            return accounts;
+        }
+
+        function saveProviderAccount(provider, name, email) {
+            const accounts = getSavedProviderAccounts(provider).filter(
+                a => a.email.toLowerCase() !== email.toLowerCase()
+            );
+            accounts.unshift({ name, email });
+            localStorage.setItem(getStorageKeyForProvider(provider), JSON.stringify(accounts.slice(0, 5)));
+        }
+
+        function openOAuthAccountChooser(provider) {
+            activeOAuthProvider = provider;
+            const isGitHub = provider.toLowerCase() === 'github';
+            const iconClass = isGitHub ? 'fa-github' : 'fa-google';
+
             const overlay = document.getElementById('oauth-overlay');
+            const chooser = document.getElementById('oauth-chooser');
+            const verifying = document.getElementById('oauth-verifying');
+            const listEl = document.getElementById('oauth-accounts-list');
+            const customForm = document.getElementById('oauth-custom-form');
+            const customError = document.getElementById('oauth-custom-error');
+            const badge = document.getElementById('oauth-chooser-badge');
+            const heading = document.getElementById('oauth-chooser-heading');
+            const useAnotherLabel = document.getElementById('oauth-use-another-label');
+            const emailLabel = document.getElementById('oauth-custom-email-label');
+            const emailInput = document.getElementById('oauth-custom-email');
+
+            if (!overlay || !chooser || !verifying || !listEl) return;
+
+            if (badge) {
+                badge.innerHTML = isGitHub
+                    ? '<i class="fab fa-github text-white"></i>'
+                    : '<i class="fab fa-google text-red-500"></i>';
+            }
+            if (heading) heading.textContent = `Choose a ${provider} Account`;
+            if (useAnotherLabel) useAnotherLabel.textContent = `Use another ${provider} account`;
+            if (emailLabel) emailLabel.textContent = isGitHub ? 'GitHub Email' : 'Google Email';
+            if (emailInput) emailInput.placeholder = isGitHub ? 'username@users.noreply.github.com' : 'example@gmail.com';
+
+            chooser.classList.remove('hidden');
+            chooser.classList.add('flex');
+            verifying.classList.add('hidden');
+            verifying.classList.remove('flex');
+            if (customError) customError.classList.add('hidden');
+
+            const accounts = getSavedProviderAccounts(provider);
+            listEl.innerHTML = '';
+
+            if (accounts.length === 0) {
+                if (customForm) {
+                    customForm.classList.remove('hidden');
+                    customForm.classList.add('flex');
+                }
+            } else {
+                if (customForm) {
+                    customForm.classList.add('hidden');
+                    customForm.classList.remove('flex');
+                }
+                accounts.forEach(acc => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl bg-white/5 hover:bg-[var(--color-cyan)]/15 border border-white/10 hover:border-[var(--color-cyan)]/50 transition cursor-pointer';
+                    const initial = (acc.name || acc.email || provider.charAt(0)).trim().charAt(0).toUpperCase();
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-full bg-[var(--color-cyan)]/20 text-[var(--color-cyan)] border border-[var(--color-cyan)]/40 flex items-center justify-center font-hud text-xs font-bold shrink-0">${initial}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-semibold text-white truncate">${acc.name}</span>
+                            <span class="block text-[10px] text-gray-400 font-mono truncate">${acc.email}</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-gray-500"></i>
+                    `;
+                    btn.addEventListener('click', () => triggerOAuth(provider, acc.name, acc.email, iconClass));
+                    listEl.appendChild(btn);
+                });
+            }
+
+            overlay.classList.remove('hidden');
+        }
+
+        const oauthCloseBtn = document.getElementById('oauth-close-btn');
+        if (oauthCloseBtn) {
+            oauthCloseBtn.addEventListener('click', () => {
+                const overlay = document.getElementById('oauth-overlay');
+                if (overlay) overlay.classList.add('hidden');
+            });
+        }
+
+        const useAnotherBtn = document.getElementById('oauth-use-another-btn');
+        if (useAnotherBtn) {
+            useAnotherBtn.addEventListener('click', () => {
+                const customForm = document.getElementById('oauth-custom-form');
+                if (customForm) {
+                    const isHidden = customForm.classList.contains('hidden');
+                    customForm.classList.toggle('hidden', !isHidden);
+                    customForm.classList.toggle('flex', isHidden);
+                    if (isHidden) {
+                        const nameInput = document.getElementById('oauth-custom-name');
+                        if (nameInput) nameInput.focus();
+                    }
+                }
+            });
+        }
+
+        const oauthCustomForm = document.getElementById('oauth-custom-form');
+        if (oauthCustomForm) {
+            oauthCustomForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = (document.getElementById('oauth-custom-name')?.value || '').trim();
+                const email = (document.getElementById('oauth-custom-email')?.value || '').trim();
+                const errEl = document.getElementById('oauth-custom-error');
+
+                if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    if (errEl) {
+                        errEl.textContent = `Please enter a valid name and ${activeOAuthProvider} email address.`;
+                        errEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+                if (errEl) errEl.classList.add('hidden');
+                const iconClass = activeOAuthProvider.toLowerCase() === 'github' ? 'fa-github' : 'fa-google';
+                saveProviderAccount(activeOAuthProvider, name, email);
+                triggerOAuth(activeOAuthProvider, name, email, iconClass);
+            });
+        }
+
+        function triggerOAuth(provider, selectedName, selectedEmail, iconClass) {
+            const overlay = document.getElementById('oauth-overlay');
+            const chooser = document.getElementById('oauth-chooser');
+            const verifying = document.getElementById('oauth-verifying');
             const title = document.getElementById('oauth-title');
             const status = document.getElementById('oauth-status');
             const progressBar = document.getElementById('oauth-progress-bar');
@@ -1648,43 +1862,51 @@
             const profileEmail = document.getElementById('oauth-profile-email');
             const avatarIcon = document.getElementById('oauth-avatar-icon');
 
-            if (!overlay) return;
+            if (!overlay || !verifying) return;
 
+            if (chooser) {
+                chooser.classList.add('hidden');
+                chooser.classList.remove('flex');
+            }
+            verifying.classList.remove('hidden');
+            verifying.classList.add('flex');
+
+            saveProviderAccount(provider, selectedName, selectedEmail);
             overlay.classList.remove('hidden');
             title.textContent = `${provider.toUpperCase()} GATEWAY`;
-            status.textContent = `AUTHENTICATING WITH ${provider.toUpperCase()} PROXY...`;
-            progressBar.style.width = '25%';
+            status.textContent = `CHECKING ACCOUNT ${selectedEmail.toUpperCase()}...`;
+            progressBar.style.width = '30%';
             profile.classList.add('hidden');
             avatarIcon.innerHTML = `<i class="fa-brands ${iconClass}"></i>`;
 
             setTimeout(() => {
-                progressBar.style.width = '65%';
+                progressBar.style.width = '70%';
                 status.textContent = 'VERIFYING STARK PROTOCOL CLEARANCE...';
-            }, 700);
+            }, 600);
 
             setTimeout(() => {
                 progressBar.style.width = '100%';
                 profile.classList.remove('hidden');
                 profile.classList.add('flex');
-                profileName.textContent = defaultName;
-                profileEmail.textContent = defaultEmail;
+                profileName.textContent = selectedName;
+                profileEmail.textContent = selectedEmail;
                 status.textContent = 'CLEARANCE GRANTED. AUTHORIZING SESSION...';
 
-                const mockUser = {
-                    username: defaultEmail.split('@')[0],
-                    fullname: defaultName,
+                const verifiedUser = {
+                    username: selectedEmail.split('@')[0],
+                    fullname: selectedName,
                     role: "Stark Mainframe Associate",
-                    email: defaultEmail
+                    email: selectedEmail
                 };
-                localStorage.setItem('jarvis_user', JSON.stringify(mockUser));
+                localStorage.setItem('jarvis_user', JSON.stringify(verifiedUser));
                 localStorage.setItem('jarvis_auth_token', 'bypass-approved');
 
-                speak(`Identity verified via ${provider}. Welcome back, ${defaultName.split(' ')[0]}.`);
-            }, 1500);
+                speak(`Identity verified via ${provider}. Welcome back, ${selectedName.split(' ')[0]}.`);
+            }, 1300);
 
             setTimeout(() => {
                 window.location.href = 'http://127.0.0.1:8080/';
-            }, 2400);
+            }, 2100);
         }
 
         window.addEventListener('load', () => {

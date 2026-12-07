@@ -138,16 +138,16 @@ function updateHUDWeatherDisplay(data) {
 function buildWeatherChatCard(data) {
     if (!data) return "Atmospheric scan unavailable.";
 
-    return `========================================================
-    🌐 J.A.R.V.I.S. ATMOSPHERIC METEOROLOGICAL SCAN
-========================================================
+    return `============================
+🌐 J.A.R.V.I.S. ATMOSPHERIC SCAN
+============================
 📍 LOCATION       : ${data.city} ${data.country ? `(${data.country})` : ''}
 🌡️ TEMPERATURE    : ${data.temp}°C (Feels like: ${data.feels_like || data.temp}°C)
 ⛅ CONDITION      : ${data.emoji || '🌤️'} ${data.condition}
 💧 HUMIDITY       : ${data.humidity}
 💨 WIND SPEED     : ${data.wind}
 🧭 ATM. PRESSURE  : ${data.pressure}
-========================================================
+============================
 [+] Status: Live Atmospheric Telemetry Verified.`;
 }
 
