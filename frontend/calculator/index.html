@@ -15,19 +15,11 @@
     <div class="calc-shell">
         <!-- Top Header -->
         <header class="calc-header">
-            <div class="calc-brand">
-                <img src="icon.svg" alt="Calculator" style="width: 34px; height: 34px; border-radius: 7px;">
-                <span>J.A.R.V.I.S. // QUANTUM CALCULATOR</span>
-                <span class="status-dot" title="Core Online"></span>
-            </div>
-            <div class="header-right">
-                <nav class="calc-tabs" role="tablist">
-                    <button class="calc-tab active" data-mode="basic"><i class="fa-solid fa-hashtag"></i> Basic</button>
-                    <button class="calc-tab" data-mode="scientific"><i class="fa-solid fa-square-root-variable"></i> Scientific</button>
-                    <button class="calc-tab" data-mode="tip"><i class="fa-solid fa-receipt"></i> Tip</button>
-                    <button class="calc-tab" data-mode="loan"><i class="fa-solid fa-landmark"></i> Loan</button>
-                    <button class="calc-tab" data-mode="currency"><i class="fa-solid fa-coins"></i> Currency</button>
-                </nav>
+            <div class="calc-header-top">
+                <div class="calc-brand">
+                    <img src="icon.svg" alt="Calculator" style="width: 30px; height: 30px; border-radius: 7px;">
+                    <span>J.A.R.V.I.S. CALCULATOR</span>
+                </div>
                 <div class="header-actions">
                     <button type="button" id="history-toggle-btn" class="theme-toggle-btn" title="Toggle History Panel" aria-label="Toggle History">
                         <i class="fa-solid fa-clock-rotate-left"></i>
@@ -36,8 +28,16 @@
                         <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
                         <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
                     </button>
+                    <span class="status-dot" title="Core Online"></span>
                 </div>
             </div>
+            <nav class="calc-tabs" role="tablist">
+                <button class="calc-tab active" data-mode="basic"><i class="fa-solid fa-hashtag"></i> Basic</button>
+                <button class="calc-tab" data-mode="scientific"><i class="fa-solid fa-square-root-variable"></i> Scientific</button>
+                <button class="calc-tab" data-mode="tip"><i class="fa-solid fa-receipt"></i> Tip</button>
+                <button class="calc-tab" data-mode="loan"><i class="fa-solid fa-landmark"></i> Loan</button>
+                <button class="calc-tab" data-mode="currency"><i class="fa-solid fa-coins"></i> Currency</button>
+            </nav>
         </header>
 
         <!-- Main Workspace -->
@@ -228,20 +228,20 @@
                             <div class="form-group">
                                 <label for="currency-from">From</label>
                                 <select id="currency-from">
-                                    <option value="USD" selected>USD — US Dollar ($)</option>
-                                    <option value="INR">INR — Indian Rupee (₹)</option>
-                                    <option value="GBP">GBP — British Pound (£)</option>
-                                    <option value="EUR">EUR — Euro (€)</option>
-                                    <option value="JPY">JPY — Japanese Yen (¥)</option>
-                                    <option value="KRW">KRW — South Korean Won (₩)</option>
-                                    <option value="AUD">AUD — Australian Dollar (A$)</option>
-                                    <option value="CAD">CAD — Canadian Dollar (C$)</option>
-                                    <option value="AED">AED — UAE Dirham (د.إ)</option>
-                                    <option value="SGD">SGD — Singapore Dollar (S$)</option>
-                                    <option value="CHF">CHF — Swiss Franc (Fr)</option>
-                                    <option value="CNY">CNY — Chinese Yuan (¥)</option>
-                                    <option value="SAR">SAR — Saudi Riyal (﷼)</option>
-                                    <option value="RUB">RUB — Russian Ruble (₽)</option>
+                                    <option value="USD" selected>USD ($) Dollar</option>
+                                    <option value="INR">INR (₹) Rupee</option>
+                                    <option value="GBP">GBP (£) Pound</option>
+                                    <option value="EUR">EUR (€) Euro</option>
+                                    <option value="JPY">JPY (¥) Yen</option>
+                                    <option value="KRW">KRW (₩) Won</option>
+                                    <option value="AUD">AUD (A$) Dollar</option>
+                                    <option value="CAD">CAD (C$) Dollar</option>
+                                    <option value="AED">AED Dirham</option>
+                                    <option value="SGD">SGD (S$) Dollar</option>
+                                    <option value="CHF">CHF Franc</option>
+                                    <option value="CNY">CNY (¥) Yuan</option>
+                                    <option value="SAR">SAR Riyal</option>
+                                    <option value="RUB">RUB (₽) Ruble</option>
                                 </select>
                             </div>
                             <button type="button" id="currency-swap-btn" class="swap-btn" title="Swap currencies">
@@ -250,20 +250,20 @@
                             <div class="form-group">
                                 <label for="currency-to">To</label>
                                 <select id="currency-to">
-                                    <option value="USD">USD — US Dollar ($)</option>
-                                    <option value="INR" selected>INR — Indian Rupee (₹)</option>
-                                    <option value="GBP">GBP — British Pound (£)</option>
-                                    <option value="EUR">EUR — Euro (€)</option>
-                                    <option value="JPY">JPY — Japanese Yen (¥)</option>
-                                    <option value="KRW">KRW — South Korean Won (₩)</option>
-                                    <option value="AUD">AUD — Australian Dollar (A$)</option>
-                                    <option value="CAD">CAD — Canadian Dollar (C$)</option>
-                                    <option value="AED">AED — UAE Dirham (د.إ)</option>
-                                    <option value="SGD">SGD — Singapore Dollar (S$)</option>
-                                    <option value="CHF">CHF — Swiss Franc (Fr)</option>
-                                    <option value="CNY">CNY — Chinese Yuan (¥)</option>
-                                    <option value="SAR">SAR — Saudi Riyal (﷼)</option>
-                                    <option value="RUB">RUB — Russian Ruble (₽)</option>
+                                    <option value="USD">USD ($) Dollar</option>
+                                    <option value="INR" selected>INR (₹) Rupee</option>
+                                    <option value="GBP">GBP (£) Pound</option>
+                                    <option value="EUR">EUR (€) Euro</option>
+                                    <option value="JPY">JPY (¥) Yen</option>
+                                    <option value="KRW">KRW (₩) Won</option>
+                                    <option value="AUD">AUD (A$) Dollar</option>
+                                    <option value="CAD">CAD (C$) Dollar</option>
+                                    <option value="AED">AED Dirham</option>
+                                    <option value="SGD">SGD (S$) Dollar</option>
+                                    <option value="CHF">CHF Franc</option>
+                                    <option value="CNY">CNY (¥) Yuan</option>
+                                    <option value="SAR">SAR Riyal</option>
+                                    <option value="RUB">RUB (₽) Ruble</option>
                                 </select>
                             </div>
                         </div>
