@@ -127,12 +127,14 @@
     position: absolute;
     top: 6px;
     right: 32px;
+    width: 22px;
+    height: 22px;
     background: transparent;
     border: none;
     color: var(--text-muted);
     cursor: pointer;
-    font-size: 0.75rem;
-    padding: 4px;
+    font-size: 0.72rem;
+    padding: 0;
     border-radius: 50%;
     opacity: 0.45;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -146,17 +148,17 @@
 }
 
 .bubble-speak-btn:hover {
-    color: #3b82f6 !important;
+    color: #ff6b81 !important;
     opacity: 1 !important;
     transform: scale(1.15);
-    text-shadow: 0 0 6px rgba(59, 130, 246, 0.8);
+    text-shadow: 0 0 6px rgba(255, 107, 129, 0.8);
 }
 
 .bubble-speak-btn.active-speaking {
     color: #ffffff !important;
-    background: #2563eb;
+    background: #ff5c77;
     opacity: 1 !important;
-    box-shadow: 0 0 10px rgba(37, 99, 235, 0.8);
+    box-shadow: 0 0 10px rgba(255, 92, 119, 0.75);
 }
 
 .bubble-speak-btn:active {

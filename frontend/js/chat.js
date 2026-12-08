@@ -138,7 +138,9 @@ function appendChatBubbleDOM(sender, text, timeStr, buttons = null) {
     bubble.appendChild(senderDiv);
     bubble.appendChild(textDiv);
     bubble.appendChild(timeDiv);
-    bubble.appendChild(speakBtn);
+    if (sender.toUpperCase() !== 'USER') {
+        bubble.appendChild(speakBtn);
+    }
     bubble.appendChild(copyBtn);
 
     chatLogsContainer.appendChild(bubble);
