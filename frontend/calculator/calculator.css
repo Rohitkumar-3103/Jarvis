@@ -111,7 +111,13 @@ body.light-mode .calc-shell {
     height: 8px;
     border-radius: 50%;
     background: var(--cyan);
-    box-shadow: 0 0 8px var(--cyan);
+    box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
+    animation: pulse 2s infinite alternate;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.9); opacity: 0.55; }
+    100% { transform: scale(1.25); opacity: 1; }
 }
 
 .header-right {
@@ -729,21 +735,23 @@ body.light-mode .theme-toggle-btn .sun-icon {
     align-items: center;
     gap: 8px;
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
 }
 
 .history-tag {
     color: var(--cyan);
     background: var(--cyan-dim);
-    padding: 1px 6px;
+    padding: 2px 8px;
     border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
 }
 
 .history-expr {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.94rem;
     color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -752,7 +760,7 @@ body.light-mode .theme-toggle-btn .sun-icon {
 
 .history-res {
     font-family: var(--font-hud);
-    font-size: 0.96rem;
+    font-size: 1.12rem;
     font-weight: 700;
     color: var(--text-main);
 }
