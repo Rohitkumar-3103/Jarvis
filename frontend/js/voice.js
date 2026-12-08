@@ -40,8 +40,22 @@ function initSpeechSynthesis() {
 
 let currentCloudAudio = null;
 
-function speak(text) {
-    if (!window.speechSynthesis || !autoSpeak) {
+function stopSpeaking() {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    if (currentCloudAudio) {
+        try {
+            currentCloudAudio.pause();
+            currentCloudAudio.currentTime = 0;
+            currentCloudAudio = null;
+        } catch (e) {}
+    }
+    if (typeof window.setArcState === 'function') window.setArcState('idle');
+    if (typeof window.clearActiveSpeakButtons === 'function') window.clearActiveSpeakButtons();
+}
+window.stopSpeaking = stopSpeaking;
+
+function speak(text, force = false) {
+    if (!window.speechSynthesis || (!autoSpeak && !force)) {
         return;
     }
 

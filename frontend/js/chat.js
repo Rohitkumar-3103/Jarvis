@@ -110,14 +110,48 @@ function appendChatBubbleDOM(sender, text, timeStr, buttons = null) {
         });
     };
 
+    // Create a read-aloud speaker button
+    const speakBtn = document.createElement('button');
+    speakBtn.className = 'bubble-speak-btn';
+    speakBtn.title = 'Read aloud';
+    speakBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+    speakBtn.onclick = (e) => {
+        e.stopPropagation();
+        const isActive = speakBtn.classList.contains('active-speaking');
+        document.querySelectorAll('.bubble-speak-btn.active-speaking').forEach(btn => {
+            btn.classList.remove('active-speaking');
+            const ic = btn.querySelector('i');
+            if (ic) ic.className = 'fa-solid fa-volume-high';
+        });
+        if (isActive) {
+            if (typeof window.stopSpeaking === 'function') window.stopSpeaking();
+            return;
+        }
+        speakBtn.classList.add('active-speaking');
+        const ic = speakBtn.querySelector('i');
+        if (ic) ic.className = 'fa-solid fa-stop';
+        if (typeof window.speak === 'function') {
+            window.speak(text, true);
+        }
+    };
+
     bubble.appendChild(senderDiv);
     bubble.appendChild(textDiv);
     bubble.appendChild(timeDiv);
+    bubble.appendChild(speakBtn);
     bubble.appendChild(copyBtn);
 
     chatLogsContainer.appendChild(bubble);
     chatLogsContainer.scrollTop = chatLogsContainer.scrollHeight;
 }
+
+window.clearActiveSpeakButtons = function () {
+    document.querySelectorAll('.bubble-speak-btn.active-speaking').forEach(btn => {
+        btn.classList.remove('active-speaking');
+        const ic = btn.querySelector('i');
+        if (ic) ic.className = 'fa-solid fa-volume-high';
+    });
+};
 
 function appendChatBubbleImageDOM(sender, imgUrl, timeStr) {
     if (!chatLogsContainer) return;
