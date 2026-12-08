@@ -263,6 +263,9 @@ body.light-mode .theme-toggle-btn .sun-icon {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;
+    max-width: 340px;
+    width: 100%;
+    margin: 0 auto;
 }
 
 .basic-grid {
@@ -293,14 +296,19 @@ body.light-mode .theme-toggle-btn .sun-icon {
     transition: background-color 0.22s, border-color 0.22s, color 0.22s, transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s;
 }
 
+.sci-active .display-card {
+    min-height: 68px;
+    padding: 8px 14px;
+}
+
 .sci-active .basic-grid {
     gap: 8px 14px;
 }
 
 .sci-active .key:not(.fn) {
-    width: 54px;
-    height: 54px;
-    font-size: 1.1rem;
+    width: 58px;
+    height: 58px;
+    font-size: 1.15rem;
 }
 
 .key:hover {
@@ -317,10 +325,10 @@ body.light-mode .theme-toggle-btn .sun-icon {
 
 .key.fn {
     width: 100%;
-    height: 34px;
-    border-radius: 8px;
+    height: 36px;
+    border-radius: 9px;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.88rem;
     color: var(--cyan);
     background: var(--key-bg);
 }
