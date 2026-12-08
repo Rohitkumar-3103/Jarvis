@@ -148,10 +148,10 @@
 }
 
 .bubble-speak-btn:hover {
-    color: #ff6b81 !important;
+    color: #3b82f6 !important;
     opacity: 1 !important;
     transform: scale(1.15);
-    text-shadow: 0 0 6px rgba(255, 107, 129, 0.8);
+    text-shadow: 0 0 6px rgba(59, 130, 246, 0.8);
 }
 
 .bubble-speak-btn.active-speaking {
