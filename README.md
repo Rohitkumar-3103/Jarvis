@@ -168,6 +168,12 @@ Jarvis/
 │   │   ├── index.html              # Dedicated 3D Celestial Core Viewport
 │   │   └── assets/                 # Three.js Celestial Shaders, Orbits & Vision Workers
 │   │
+│   ├── calculator/                 # Quantum Calculator Suite (Basic, Scientific, Tip, Loan, Currency)
+│   │   ├── index.html              # Glow Glassmorphic Calculator UI & Persistent History
+│   │   ├── calculator.css          # Dark/Light Glow Theme, Circular Keys & Pulse Animations
+│   │   ├── calculator.js           # Safe Math Evaluator, Live Currency Rates & History Engine
+│   │   └── icon.svg / *.png        # Calculator SVG & PNG Favicon/App Icon Assets
+│   │
 │   ├── css/                        # Modular Stylesheets (11 Files)
 │   │   ├── style.css               # Core Styles & Layout Tokens
 │   │   ├── dashboard.css           # HUD Panels, Arc Reactor & Tactical Call Comms
@@ -378,7 +384,7 @@ pytest
 | `"Open GitHub"`                          | Opens GitHub in a new browser tab.                                                             |
 | `"Open File Explorer"` / `"Open File"`   | Launches native Windows File Explorer.                                                         |
 | `"Open VS Code"` / `"Open code file"`    | Opens VS Code editor in the current project workspace.                                         |
-| `"Open Calculator"`                      | Launches your operating system's native calculator application.                                |
+| `"Open Calculator"`                      | Launches the integrated Quantum Calculator suite (Basic, Scientific, Tip, Loan, Currency).     |
 | `"Play Music"` / `"Music"`               | Opens YouTube Music and executes backend play.                                                 |
 | `"Send Email"` / `"Email"`               | Opens Gmail composer and launches local mail.                                                  |
 | `"Open Notepad"` / `"Notepad"`           | Opens native Windows Notepad application.                                                      |
