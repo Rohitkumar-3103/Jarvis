@@ -40,6 +40,15 @@ function initSpeechSynthesis() {
 
 let currentCloudAudio = null;
 
+function finishSpeakingUI() {
+    if (typeof currentCoreState !== 'undefined' && currentCoreState === 'SPEAKING') {
+        updateCoreState('IDLE');
+    }
+    if (typeof window.clearActiveSpeakButtons === 'function') {
+        window.clearActiveSpeakButtons();
+    }
+}
+
 function stopSpeaking() {
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     if (currentCloudAudio) {
@@ -49,8 +58,7 @@ function stopSpeaking() {
             currentCloudAudio = null;
         } catch (e) {}
     }
-    if (typeof window.setArcState === 'function') window.setArcState('idle');
-    if (typeof window.clearActiveSpeakButtons === 'function') window.clearActiveSpeakButtons();
+    finishSpeakingUI();
 }
 window.stopSpeaking = stopSpeaking;
 
@@ -102,12 +110,8 @@ function speak(text, force = false) {
             utterance.pitch = voicePitch;
             utterance.rate = voiceRate;
             utterance.onstart = () => updateCoreState('SPEAKING');
-            utterance.onend = () => {
-                if (currentCoreState === 'SPEAKING') updateCoreState('IDLE');
-            };
-            utterance.onerror = () => {
-                if (currentCoreState === 'SPEAKING') updateCoreState('IDLE');
-            };
+            utterance.onend = finishSpeakingUI;
+            utterance.onerror = finishSpeakingUI;
             window.speechSynthesis.speak(utterance);
         } else {
             // Google Translate TTS Cloud Fallback for Hindi
@@ -122,11 +126,17 @@ function speak(text, force = false) {
                 const utterance = new SpeechSynthesisUtterance(cleanSpeechText);
                 utterance.lang = 'hi-IN';
                 utterance.volume = voiceVolume;
+                utterance.onend = finishSpeakingUI;
+                utterance.onerror = finishSpeakingUI;
                 window.speechSynthesis.speak(utterance);
             });
             audio.onended = () => {
                 currentCloudAudio = null;
-                if (currentCoreState === 'SPEAKING') updateCoreState('IDLE');
+                finishSpeakingUI();
+            };
+            audio.onerror = () => {
+                currentCloudAudio = null;
+                finishSpeakingUI();
             };
         }
         return;
@@ -146,17 +156,11 @@ function speak(text, force = false) {
         updateCoreState('SPEAKING');
     };
 
-    utterance.onend = () => {
-        if (currentCoreState === 'SPEAKING') {
-            updateCoreState('IDLE');
-        }
-    };
+    utterance.onend = finishSpeakingUI;
 
     utterance.onerror = (e) => {
         console.error("Speech Synthesis Error:", e);
-        if (currentCoreState === 'SPEAKING') {
-            updateCoreState('IDLE');
-        }
+        finishSpeakingUI();
     };
 
     window.speechSynthesis.speak(utterance);
