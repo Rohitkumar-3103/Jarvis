@@ -1459,7 +1459,7 @@
     <script src="js/chat.js?v=6.1.2" defer></script>
     <script src="js/weather.js?v=6.0.1" defer></script>
     <script src="js/dashboard.js?v=6.0.0" defer></script>
-    <script src="js/commands.js?v=6.9.2" defer></script>
+    <script src="js/commands.js?v=6.9.3" defer></script>
     <script src="js/ai.js?v=6.8.1" defer></script>
     <script src="js/voice.js?v=6.3.2" defer></script>
     <script src="js/gestures.js?v=1.1.0" defer></script>
@@ -1480,6 +1480,34 @@
             </div>
         </div>
     </div>
+
+    <!-- HOLOGRAPHIC QUANTUM CALCULATOR MODAL -->
+    <div class="settings-modal-overlay" id="calculator-modal" onclick="if(event.target === this) closeCalculatorModal()" style="display: none; z-index: 10004; background: rgba(2, 5, 12, 0.94); backdrop-filter: blur(12px);">
+        <div class="settings-modal" style="max-width: 1060px; width: 95%; height: auto; max-height: 92vh; background: rgba(4, 10, 24, 0.98); border: 1.5px solid var(--theme-primary); box-shadow: 0 0 50px rgba(0, 240, 255, 0.45); border-radius: 14px; padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+            <div class="settings-header" style="padding: 12px 20px; background: rgba(0, 240, 255, 0.08); border-bottom: 1px solid rgba(0, 240, 255, 0.2); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+                <h2 style="font-family: var(--font-hud); font-size: 0.9rem; color: var(--theme-primary); letter-spacing: 1.5px; margin: 0;"><i class="fa-solid fa-calculator" style="margin-right: 8px;"></i>J.A.R.V.I.S. // QUANTUM CALCULATOR</h2>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="calculator/index.html" target="_blank" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--theme-primary); text-decoration: none; display: flex; align-items: center; gap: 6px; background: rgba(0,240,255,0.1); padding: 4px 10px; border-radius: 4px; border: 1px solid rgba(0,240,255,0.3);" title="Open Calculator in full window"><i class="fa-solid fa-up-right-from-square"></i> NEW TAB</a>
+                    <button onclick="closeCalculatorModal()" style="background: none; border: none; color: var(--text-primary); cursor: pointer; font-size: 1.2rem; transition: color 0.2s;" onmouseover="this.style.color='#ff4b4b'" onmouseout="this.style.color='var(--text-primary)'"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="settings-body" style="padding: 0; height: 640px; overflow: hidden; background: #030812;">
+                <iframe src="calculator/index.html" style="width: 100%; height: 640px; border: none; display: block;" id="calculator-iframe" scrolling="auto"></iframe>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openCalculatorModal() {
+            const m = document.getElementById('calculator-modal');
+            if (m) m.style.display = 'flex';
+        }
+        function closeCalculatorModal() {
+            const m = document.getElementById('calculator-modal');
+            if (m) m.style.display = 'none';
+        }
+        window.openCalculatorModal = openCalculatorModal;
+        window.closeCalculatorModal = closeCalculatorModal;
+    </script>
 
     <!-- HOLOGRAPHIC ADD QUICK APPLICATION MODAL -->
     <div class="settings-modal-overlay" id="add-site-modal" onclick="if(event.target === this) closeAddSiteModal()" style="display: none; z-index: 10003; background: rgba(2, 5, 12, 0.94); backdrop-filter: blur(12px);">

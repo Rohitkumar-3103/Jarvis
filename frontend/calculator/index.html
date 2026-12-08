@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. // Quantum Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+    <div class="calc-shell">
+        <!-- Top Header -->
+        <header class="calc-header">
+            <div class="calc-brand">
+                <i class="fa-solid fa-calculator"></i>
+                <span>J.A.R.V.I.S. // QUANTUM CALCULATOR</span>
+            </div>
+            <nav class="calc-tabs" role="tablist">
+                <button class="calc-tab active" data-mode="basic"><i class="fa-solid fa-hashtag"></i> Basic</button>
+                <button class="calc-tab" data-mode="scientific"><i class="fa-solid fa-square-root-variable"></i> Scientific</button>
+                <button class="calc-tab" data-mode="tip"><i class="fa-solid fa-receipt"></i> Tip</button>
+                <button class="calc-tab" data-mode="loan"><i class="fa-solid fa-landmark"></i> Loan / EMI</button>
+            </nav>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="calc-workspace">
+            <!-- Left: Calculator Core -->
+            <section class="calc-main-panel">
+                <!-- Keypad Display (Basic & Scientific) -->
+                <div id="keypad-section" class="mode-section active">
+                    <div class="display-card">
+                        <div class="display-meta">
+                            <span id="mode-badge" class="badge">BASIC</span>
+                            <button id="angle-toggle" class="angle-btn hidden" type="button" title="Toggle Degrees / Radians">DEG</button>
+                        </div>
+                        <div id="expr-display" class="expr-display"></div>
+                        <div id="result-display" class="result-display">0</div>
+                    </div>
+
+                    <!-- Scientific Function Row (Hidden in Basic Mode) -->
+                    <div id="sci-grid" class="sci-grid hidden">
+                        <button class="key fn" data-fn="sin(">sin</button>
+                        <button class="key fn" data-fn="cos(">cos</button>
+                        <button class="key fn" data-fn="tan(">tan</button>
+                        <button class="key fn" data-fn="log(">log</button>
+                        <button class="key fn" data-fn="ln(">ln</button>
+                        <button class="key fn" data-fn="sqrt(">√</button>
+                        <button class="key fn" data-act="sq">x²</button>
+                        <button class="key fn" data-val="^">xʸ</button>
+                        <button class="key fn" data-act="inv">1/x</button>
+                        <button class="key fn" data-act="fact">n!</button>
+                        <button class="key fn" data-val="π">π</button>
+                        <button class="key fn" data-val="e">e</button>
+                        <button class="key fn" data-val="(">(</button>
+                        <button class="key fn" data-val=")">)</button>
+                        <button class="key fn" data-fn="abs(">|x|</button>
+                    </div>
+
+                    <!-- Standard Keypad -->
+                    <div class="basic-grid">
+                        <button class="key danger" data-act="clear">AC</button>
+                        <button class="key op" data-act="backspace"><i class="fa-solid fa-delete-left"></i></button>
+                        <button class="key op" data-val="%">%</button>
+                        <button class="key op" data-val="/">÷</button>
+
+                        <button class="key" data-val="7">7</button>
+                        <button class="key" data-val="8">8</button>
+                        <button class="key" data-val="9">9</button>
+                        <button class="key op" data-val="*">×</button>
+
+                        <button class="key" data-val="4">4</button>
+                        <button class="key" data-val="5">5</button>
+                        <button class="key" data-val="6">6</button>
+                        <button class="key op" data-val="-">−</button>
+
+                        <button class="key" data-val="1">1</button>
+                        <button class="key" data-val="2">2</button>
+                        <button class="key" data-val="3">3</button>
+                        <button class="key op" data-val="+">+</button>
+
+                        <button class="key op" data-act="negate">±</button>
+                        <button class="key" data-val="0">0</button>
+                        <button class="key" data-val=".">.</button>
+                        <button class="key eq" data-act="equals">=</button>
+                    </div>
+                </div>
+
+                <!-- Tip Calculator Mode -->
+                <div id="tip-section" class="mode-section">
+                    <div class="tool-card">
+                        <h3><i class="fa-solid fa-receipt"></i> TIP &amp; BILL SPLITTER</h3>
+                        <div class="form-group">
+                            <label for="tip-bill">Bill Amount</label>
+                            <input type="number" id="tip-bill" min="0" step="any" placeholder="e.g. 1250" value="1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Tip Percentage (<span id="tip-pct-label">15</span>%)</label>
+                            <div class="pill-row">
+                                <button type="button" class="pill" data-tip="5">5%</button>
+                                <button type="button" class="pill" data-tip="10">10%</button>
+                                <button type="button" class="pill active" data-tip="15">15%</button>
+                                <button type="button" class="pill" data-tip="18">18%</button>
+                                <button type="button" class="pill" data-tip="20">20%</button>
+                                <button type="button" class="pill" data-tip="25">25%</button>
+                            </div>
+                            <input type="number" id="tip-custom" min="0" max="200" step="0.5" value="15" placeholder="Custom %">
+                        </div>
+                        <div class="form-group">
+                            <label>Split Between (People)</label>
+                            <div class="stepper">
+                                <button type="button" id="tip-people-minus">-</button>
+                                <input type="number" id="tip-people" min="1" max="100" value="2">
+                                <button type="button" id="tip-people-plus">+</button>
+                            </div>
+                        </div>
+                        <div class="summary-grid">
+                            <div class="stat-box">
+                                <span class="stat-label">TIP AMOUNT</span>
+                                <span class="stat-val" id="tip-amount-out">150.00</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">TOTAL BILL</span>
+                                <span class="stat-val" id="tip-total-out">1,150.00</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">TIP / PERSON</span>
+                                <span class="stat-val" id="tip-per-person-out">75.00</span>
+                            </div>
+                            <div class="stat-box highlight">
+                                <span class="stat-label">TOTAL / PERSON</span>
+                                <span class="stat-val" id="tip-total-person-out">575.00</span>
+                            </div>
+                        </div>
+                        <button type="button" id="save-tip-btn" class="save-history-btn">
+                            <i class="fa-solid fa-bookmark"></i> Save Tip Calculation to History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loan / EMI Calculator Mode -->
+                <div id="loan-section" class="mode-section">
+                    <div class="tool-card">
+                        <h3><i class="fa-solid fa-landmark"></i> LOAN &amp; EMI CALCULATOR</h3>
+                        <div class="form-group">
+                            <label for="loan-principal">Loan Amount (Principal)</label>
+                            <input type="number" id="loan-principal" min="0" step="any" value="500000" placeholder="e.g. 500000">
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="loan-rate">Annual Interest (%)</label>
+                                <input type="number" id="loan-rate" min="0" max="100" step="0.1" value="8.5">
+                            </div>
+                            <div class="form-group">
+                                <label for="loan-tenure">Tenure</label>
+                                <div class="tenure-row">
+                                    <input type="number" id="loan-tenure" min="1" step="1" value="5">
+                                    <select id="loan-unit">
+                                        <option value="years" selected>Years</option>
+                                        <option value="months">Months</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="summary-grid">
+                            <div class="stat-box highlight">
+                                <span class="stat-label">MONTHLY EMI</span>
+                                <span class="stat-val" id="loan-emi-out">10,258.27</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">TOTAL INTEREST</span>
+                                <span class="stat-val" id="loan-interest-out">1,15,496.00</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">PRINCIPAL</span>
+                                <span class="stat-val" id="loan-principal-out">5,00,000.00</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">TOTAL PAYMENT</span>
+                                <span class="stat-val" id="loan-total-out">6,15,496.00</span>
+                            </div>
+                        </div>
+                        <div class="ratio-bar-wrap">
+                            <div class="ratio-labels">
+                                <span id="loan-p-pct">Principal: 81.2%</span>
+                                <span id="loan-i-pct">Interest: 18.8%</span>
+                            </div>
+                            <div class="ratio-bar">
+                                <div id="loan-p-bar" class="ratio-fill-p" style="width: 81.2%;"></div>
+                                <div id="loan-i-bar" class="ratio-fill-i" style="width: 18.8%;"></div>
+                            </div>
+                        </div>
+                        <button type="button" id="save-loan-btn" class="save-history-btn">
+                            <i class="fa-solid fa-bookmark"></i> Save Loan Summary to History
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: History Panel -->
+            <aside class="calc-history-panel">
+                <div class="history-header">
+                    <span><i class="fa-solid fa-clock-rotate-left"></i> HISTORY</span>
+                    <button type="button" id="clear-history-btn" class="clear-history-btn" title="Delete all history">
+                        <i class="fa-solid fa-trash-can"></i> Clear All
+                    </button>
+                </div>
+                <div id="history-list" class="history-list">
+                    <div class="history-empty">No calculations recorded yet.</div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="calculator.js"></script>
+</body>
+</html>

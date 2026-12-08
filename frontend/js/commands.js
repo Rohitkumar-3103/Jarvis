@@ -362,11 +362,15 @@ async function takeCommand(message) {
         updateCoreState('IDLE');
         return;
     }
-    // 4. Local OS applications commands
+    // 4. Local OS & HUD applications commands
     else if (query.includes('calculator') || query.includes('open calculator') || query === 'calc' || query === 'open calc') {
-        appendChatBubble('JARVIS', "Initializing application: Calculator.");
-        speak("Launching calculator, Sir.");
-        sendLocalCommand('calculator');
+        appendChatBubble('JARVIS', "Initializing Quantum Calculator Suite (Basic, Scientific, Tip & Loan EMI).");
+        speak("Launching Quantum Calculator, Sir.");
+        if (typeof window.openCalculatorModal === 'function') {
+            window.openCalculatorModal();
+        } else {
+            window.open('calculator/index.html', '_blank');
+        }
         updateCoreState('IDLE');
         return;
     }
