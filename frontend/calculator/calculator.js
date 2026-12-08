@@ -114,6 +114,7 @@ function switchMode(mode) {
     if (mode === 'basic' || mode === 'scientific') {
         keypadSection.classList.add('active');
         const isSci = mode === 'scientific';
+        keypadSection.classList.toggle('sci-active', isSci);
         sciGrid.classList.toggle('hidden', !isSci);
         angleToggle.classList.toggle('hidden', !isSci);
         modeBadge.textContent = isSci ? 'SCIENTIFIC' : 'BASIC';

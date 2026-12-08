@@ -205,11 +205,11 @@ body.light-mode .theme-toggle-btn .sun-icon {
     background: var(--display-bg);
     border: 1px solid var(--cyan-border);
     border-radius: 14px;
-    padding: 12px 16px;
+    padding: 9px 16px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    min-height: 88px;
+    gap: 2px;
+    min-height: 74px;
     justify-content: space-between;
 }
 
@@ -268,14 +268,14 @@ body.light-mode .theme-toggle-btn .sun-icon {
 .basic-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px 14px;
-    max-width: 300px;
+    gap: 12px 16px;
+    max-width: 336px;
     width: 100%;
-    margin: 2px auto 0;
+    margin: 4px auto 0;
     justify-items: center;
     align-items: center;
     flex: 1;
-    padding: 2px 0;
+    padding: 4px 0;
 }
 
 .key {
@@ -283,14 +283,24 @@ body.light-mode .theme-toggle-btn .sun-icon {
     border: 1px solid var(--key-border);
     color: var(--text-main);
     font-family: var(--font-ui);
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     font-weight: 400;
     border-radius: 50%;
-    width: 56px;
-    height: 56px;
+    width: 64px;
+    height: 64px;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05), 0 4px 6px rgba(0, 0, 0, 0.18);
     cursor: pointer;
-    transition: background-color 0.25s, border-color 0.25s, transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s;
+    transition: background-color 0.22s, border-color 0.22s, color 0.22s, transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s;
+}
+
+.sci-active .basic-grid {
+    gap: 8px 14px;
+}
+
+.sci-active .key:not(.fn) {
+    width: 54px;
+    height: 54px;
+    font-size: 1.1rem;
 }
 
 .key:hover {
@@ -315,6 +325,12 @@ body.light-mode .theme-toggle-btn .sun-icon {
     background: var(--key-bg);
 }
 
+.key.fn:hover {
+    background: var(--cyan);
+    color: #ffffff;
+    border-color: var(--cyan);
+}
+
 .key.op {
     color: var(--cyan);
     font-weight: 500;
@@ -323,9 +339,10 @@ body.light-mode .theme-toggle-btn .sun-icon {
 }
 
 .key.op:hover {
-    background: var(--cyan-dim);
-    border-color: var(--cyan-border);
-    box-shadow: 0 0 14px var(--cyan-dim);
+    background: var(--cyan);
+    color: #ffffff;
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px var(--cyan-border);
 }
 
 .key.danger {
@@ -338,14 +355,16 @@ body.light-mode .theme-toggle-btn .sun-icon {
     background: var(--orange);
     color: #ffffff;
     border-color: transparent;
-    font-size: 1.45rem;
+    font-size: 1.5rem;
     font-weight: 500;
     box-shadow: 0 0 20px rgba(249, 115, 22, 0.42);
 }
 
 .key.eq:hover {
     background: #fb923c;
-    box-shadow: 0 0 26px rgba(249, 115, 22, 0.65);
+    color: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 0 28px rgba(249, 115, 22, 0.78);
 }
 
 .tool-card {
