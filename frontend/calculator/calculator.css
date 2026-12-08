@@ -600,14 +600,19 @@ body.light-mode .theme-toggle-btn .sun-icon {
 .currency-pair-row {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    gap: 10px;
+    gap: 8px;
     align-items: end;
 }
 
+.currency-pair-row select {
+    font-size: 0.82rem;
+    padding: 9px 8px;
+}
+
 .swap-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: 34px;
+    height: 36px;
+    border-radius: 9px;
     background: var(--cyan-dim);
     border: 1px solid var(--cyan-border);
     color: var(--cyan);
