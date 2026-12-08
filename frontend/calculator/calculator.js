@@ -371,14 +371,10 @@ if (themeToggleBtn) {
     const savedCalcTheme = localStorage.getItem('jarvis_calc_theme') || 'dark';
     if (savedCalcTheme === 'light') {
         document.body.classList.add('light-mode');
-        themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
     }
     themeToggleBtn.addEventListener('click', () => {
         const isLight = document.body.classList.toggle('light-mode');
         localStorage.setItem('jarvis_calc_theme', isLight ? 'light' : 'dark');
-        themeToggleBtn.innerHTML = isLight
-            ? '<i class="fa-solid fa-moon"></i>'
-            : '<i class="fa-solid fa-sun"></i>';
     });
 }
 
