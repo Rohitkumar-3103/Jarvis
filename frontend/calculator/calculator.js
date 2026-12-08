@@ -458,6 +458,15 @@ document.getElementById('save-currency-btn')?.addEventListener('click', () => {
     addHistory('CURRENCY', `${c.amount} ${c.from} → ${c.to}`, `${c.converted.toFixed(2)} ${c.to}`);
 });
 
+const calcShell = document.querySelector('.calc-shell');
+const historyToggleBtn = document.getElementById('history-toggle-btn');
+if (historyToggleBtn && calcShell) {
+    historyToggleBtn.addEventListener('click', () => {
+        const isOpen = calcShell.classList.toggle('with-history');
+        historyToggleBtn.style.color = isOpen ? 'var(--cyan)' : '';
+    });
+}
+
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 if (themeToggleBtn) {
     const savedCalcTheme = localStorage.getItem('jarvis_calc_theme') || 'dark';
