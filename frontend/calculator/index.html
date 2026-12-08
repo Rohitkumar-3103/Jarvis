@@ -15,13 +15,19 @@
             <div class="calc-brand">
                 <i class="fa-solid fa-calculator"></i>
                 <span>J.A.R.V.I.S. // QUANTUM CALCULATOR</span>
+                <span class="status-dot" title="Core Online"></span>
             </div>
-            <nav class="calc-tabs" role="tablist">
-                <button class="calc-tab active" data-mode="basic"><i class="fa-solid fa-hashtag"></i> Basic</button>
-                <button class="calc-tab" data-mode="scientific"><i class="fa-solid fa-square-root-variable"></i> Scientific</button>
-                <button class="calc-tab" data-mode="tip"><i class="fa-solid fa-receipt"></i> Tip</button>
-                <button class="calc-tab" data-mode="loan"><i class="fa-solid fa-landmark"></i> Loan / EMI</button>
-            </nav>
+            <div class="header-right">
+                <nav class="calc-tabs" role="tablist">
+                    <button class="calc-tab active" data-mode="basic"><i class="fa-solid fa-hashtag"></i> Basic</button>
+                    <button class="calc-tab" data-mode="scientific"><i class="fa-solid fa-square-root-variable"></i> Scientific</button>
+                    <button class="calc-tab" data-mode="tip"><i class="fa-solid fa-receipt"></i> Tip</button>
+                    <button class="calc-tab" data-mode="loan"><i class="fa-solid fa-landmark"></i> Loan / EMI</button>
+                </nav>
+                <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle Dark / Light Mode">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+            </div>
         </header>
 
         <!-- Main Workspace -->
@@ -58,29 +64,29 @@
                         <button class="key fn" data-fn="abs(">|x|</button>
                     </div>
 
-                    <!-- Standard Keypad -->
+                    <!-- Standard Keypad (Glow Circular Style) -->
                     <div class="basic-grid">
-                        <button class="key danger" data-act="clear">AC</button>
-                        <button class="key op" data-act="backspace"><i class="fa-solid fa-delete-left"></i></button>
+                        <button class="key op" data-act="clear">AC</button>
+                        <button class="key op" data-act="backspace">DEL</button>
                         <button class="key op" data-val="%">%</button>
-                        <button class="key op" data-val="/">÷</button>
+                        <button class="key op" data-val="/">/</button>
 
                         <button class="key" data-val="7">7</button>
                         <button class="key" data-val="8">8</button>
                         <button class="key" data-val="9">9</button>
-                        <button class="key op" data-val="*">×</button>
+                        <button class="key op" data-val="*">*</button>
 
                         <button class="key" data-val="4">4</button>
                         <button class="key" data-val="5">5</button>
                         <button class="key" data-val="6">6</button>
-                        <button class="key op" data-val="-">−</button>
+                        <button class="key op" data-val="-">-</button>
 
                         <button class="key" data-val="1">1</button>
                         <button class="key" data-val="2">2</button>
                         <button class="key" data-val="3">3</button>
                         <button class="key op" data-val="+">+</button>
 
-                        <button class="key op" data-act="negate">±</button>
+                        <button class="key" data-val="00">00</button>
                         <button class="key" data-val="0">0</button>
                         <button class="key" data-val=".">.</button>
                         <button class="key eq" data-act="equals">=</button>
