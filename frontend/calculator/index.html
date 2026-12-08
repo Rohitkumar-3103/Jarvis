@@ -26,6 +26,7 @@
                     <button class="calc-tab" data-mode="scientific"><i class="fa-solid fa-square-root-variable"></i> Scientific</button>
                     <button class="calc-tab" data-mode="tip"><i class="fa-solid fa-receipt"></i> Tip</button>
                     <button class="calc-tab" data-mode="loan"><i class="fa-solid fa-landmark"></i> Loan / EMI</button>
+                    <button class="calc-tab" data-mode="currency"><i class="fa-solid fa-coins"></i> Currency</button>
                 </nav>
                 <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle Dark / Light Mode" aria-label="Toggle Theme">
                     <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
@@ -203,6 +204,76 @@
                         </div>
                         <button type="button" id="save-loan-btn" class="save-history-btn">
                             <i class="fa-solid fa-bookmark"></i> Save Loan Summary to History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Currency Converter Mode -->
+                <div id="currency-section" class="mode-section">
+                    <div class="tool-card">
+                        <div class="currency-head">
+                            <h3><i class="fa-solid fa-coins"></i> CURRENCY CONVERTER</h3>
+                            <span id="currency-rate-status" class="badge">LIVE RATES</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="currency-amount">Amount</label>
+                            <input type="number" id="currency-amount" min="0" step="any" value="100" placeholder="Enter amount">
+                        </div>
+                        <div class="currency-pair-row">
+                            <div class="form-group">
+                                <label for="currency-from">From</label>
+                                <select id="currency-from">
+                                    <option value="USD" selected>USD — US Dollar ($)</option>
+                                    <option value="INR">INR — Indian Rupee (₹)</option>
+                                    <option value="GBP">GBP — British Pound (£)</option>
+                                    <option value="EUR">EUR — Euro (€)</option>
+                                    <option value="JPY">JPY — Japanese Yen (¥)</option>
+                                    <option value="KRW">KRW — South Korean Won (₩)</option>
+                                    <option value="AUD">AUD — Australian Dollar (A$)</option>
+                                    <option value="CAD">CAD — Canadian Dollar (C$)</option>
+                                    <option value="AED">AED — UAE Dirham (د.إ)</option>
+                                    <option value="SGD">SGD — Singapore Dollar (S$)</option>
+                                    <option value="CHF">CHF — Swiss Franc (Fr)</option>
+                                    <option value="CNY">CNY — Chinese Yuan (¥)</option>
+                                    <option value="SAR">SAR — Saudi Riyal (﷼)</option>
+                                    <option value="RUB">RUB — Russian Ruble (₽)</option>
+                                </select>
+                            </div>
+                            <button type="button" id="currency-swap-btn" class="swap-btn" title="Swap currencies">
+                                <i class="fa-solid fa-right-left"></i>
+                            </button>
+                            <div class="form-group">
+                                <label for="currency-to">To</label>
+                                <select id="currency-to">
+                                    <option value="USD">USD — US Dollar ($)</option>
+                                    <option value="INR" selected>INR — Indian Rupee (₹)</option>
+                                    <option value="GBP">GBP — British Pound (£)</option>
+                                    <option value="EUR">EUR — Euro (€)</option>
+                                    <option value="JPY">JPY — Japanese Yen (¥)</option>
+                                    <option value="KRW">KRW — South Korean Won (₩)</option>
+                                    <option value="AUD">AUD — Australian Dollar (A$)</option>
+                                    <option value="CAD">CAD — Canadian Dollar (C$)</option>
+                                    <option value="AED">AED — UAE Dirham (د.إ)</option>
+                                    <option value="SGD">SGD — Singapore Dollar (S$)</option>
+                                    <option value="CHF">CHF — Swiss Franc (Fr)</option>
+                                    <option value="CNY">CNY — Chinese Yuan (¥)</option>
+                                    <option value="SAR">SAR — Saudi Riyal (﷼)</option>
+                                    <option value="RUB">RUB — Russian Ruble (₽)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="summary-grid">
+                            <div class="stat-box highlight">
+                                <span class="stat-label">CONVERTED RESULT</span>
+                                <span class="stat-val" id="currency-result-out">8,450.00 INR</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">EXCHANGE RATE</span>
+                                <span class="stat-val" id="currency-unit-out">1 USD = 84.50 INR</span>
+                            </div>
+                        </div>
+                        <button type="button" id="save-currency-btn" class="save-history-btn">
+                            <i class="fa-solid fa-bookmark"></i> Save Conversion to History
                         </button>
                     </div>
                 </div>

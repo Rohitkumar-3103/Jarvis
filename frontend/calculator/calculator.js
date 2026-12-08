@@ -106,10 +106,12 @@ function switchMode(mode) {
     const keypadSection = document.getElementById('keypad-section');
     const tipSection = document.getElementById('tip-section');
     const loanSection = document.getElementById('loan-section');
+    const currencySection = document.getElementById('currency-section');
 
     keypadSection.classList.remove('active');
     tipSection.classList.remove('active');
     loanSection.classList.remove('active');
+    currencySection?.classList.remove('active');
 
     if (mode === 'basic' || mode === 'scientific') {
         keypadSection.classList.add('active');
@@ -124,6 +126,9 @@ function switchMode(mode) {
     } else if (mode === 'loan') {
         loanSection.classList.add('active');
         calculateLoan();
+    } else if (mode === 'currency') {
+        currencySection?.classList.add('active');
+        calculateCurrency();
     }
 }
 
@@ -367,6 +372,92 @@ document.getElementById('save-loan-btn')?.addEventListener('click', () => {
     addHistory('LOAN', `P=${l.P} @ ${l.annualRate}% (${l.months}m)`, `EMI ${l.emi.toFixed(2)}`);
 });
 
+// --- Currency Converter (Live Rates + Offline Fallback) ---
+const CURRENCY_CACHE_KEY = 'jarvis_currency_rates';
+let exchangeRates = {
+    USD: 1,
+    INR: 84.5,
+    GBP: 0.79,
+    EUR: 0.92,
+    JPY: 154.0,
+    KRW: 1395.0,
+    AUD: 1.53,
+    CAD: 1.39,
+    AED: 3.67,
+    SGD: 1.34,
+    CHF: 0.88,
+    CNY: 7.24,
+    SAR: 3.75,
+    RUB: 97.5
+};
+
+const currencyAmountInput = document.getElementById('currency-amount');
+const currencyFromSelect = document.getElementById('currency-from');
+const currencyToSelect = document.getElementById('currency-to');
+const currencyStatusBadge = document.getElementById('currency-rate-status');
+
+async function loadCurrencyRates() {
+    try {
+        const cached = JSON.parse(localStorage.getItem(CURRENCY_CACHE_KEY) || 'null');
+        if (cached && cached.rates) {
+            exchangeRates = { ...exchangeRates, ...cached.rates };
+        }
+    } catch (_) {}
+
+    try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.rates) {
+                exchangeRates = { ...exchangeRates, ...data.rates };
+                localStorage.setItem(CURRENCY_CACHE_KEY, JSON.stringify({ rates: data.rates, ts: Date.now() }));
+                if (currencyStatusBadge) currencyStatusBadge.textContent = 'LIVE RATES';
+                calculateCurrency();
+                return;
+            }
+        }
+    } catch (_) {}
+
+    if (currencyStatusBadge) currencyStatusBadge.textContent = 'OFFLINE RATES';
+    calculateCurrency();
+}
+
+function calculateCurrency() {
+    if (!currencyAmountInput || !currencyFromSelect || !currencyToSelect) return { amount: 0, from: 'USD', to: 'INR', converted: 0 };
+    const amount = Math.max(0, parseFloat(currencyAmountInput.value) || 0);
+    const from = currencyFromSelect.value;
+    const to = currencyToSelect.value;
+
+    const fromRate = exchangeRates[from] || 1;
+    const toRate = exchangeRates[to] || 1;
+    const unitRate = toRate / fromRate;
+    const converted = amount * unitRate;
+
+    const resultOut = document.getElementById('currency-result-out');
+    const unitOut = document.getElementById('currency-unit-out');
+    if (resultOut) resultOut.textContent = `${converted.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${to}`;
+    if (unitOut) unitOut.textContent = `1 ${from} = ${unitRate.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${to}`;
+
+    return { amount, from, to, converted };
+}
+
+[currencyAmountInput, currencyFromSelect, currencyToSelect].forEach(el => {
+    el?.addEventListener('input', calculateCurrency);
+    el?.addEventListener('change', calculateCurrency);
+});
+
+document.getElementById('currency-swap-btn')?.addEventListener('click', () => {
+    const tmp = currencyFromSelect.value;
+    currencyFromSelect.value = currencyToSelect.value;
+    currencyToSelect.value = tmp;
+    calculateCurrency();
+});
+
+document.getElementById('save-currency-btn')?.addEventListener('click', () => {
+    const c = calculateCurrency();
+    addHistory('CURRENCY', `${c.amount} ${c.from} → ${c.to}`, `${c.converted.toFixed(2)} ${c.to}`);
+});
+
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 if (themeToggleBtn) {
     const savedCalcTheme = localStorage.getItem('jarvis_calc_theme') || 'dark';
@@ -383,3 +474,4 @@ if (themeToggleBtn) {
 loadHistory();
 calculateTip();
 calculateLoan();
+loadCurrencyRates();
