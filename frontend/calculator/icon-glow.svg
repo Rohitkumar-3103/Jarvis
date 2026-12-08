@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Glow Calculator">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f19"/>
+      <stop offset="0.5" stop-color="#111827"/>
+      <stop offset="1" stop-color="#0b0f19"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.2" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#halo)"/>
+  <rect x="2" y="2" width="508" height="508" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="4"/>
+  <!-- display -->
+  <rect x="96" y="84" width="320" height="100" rx="30" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
+  <circle cx="140" cy="134" r="9" fill="#10b981" filter="url(#glow)"/>
+  <ellipse cx="368" cy="134" rx="19" ry="29" fill="none" stroke="#f3f4f6" stroke-width="9"/>
+  <!-- keys -->
+  <g fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.14" stroke-width="3">
+    <circle cx="136" cy="244" r="30"/><circle cx="216" cy="244" r="30"/><circle cx="296" cy="244" r="30"/>
+    <circle cx="136" cy="324" r="30"/><circle cx="216" cy="324" r="30"/><circle cx="296" cy="324" r="30"/>
+    <circle cx="136" cy="404" r="30"/><circle cx="216" cy="404" r="30"/><circle cx="296" cy="404" r="30"/>
+  </g>
+  <g fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-opacity="0.7" stroke-width="3">
+    <circle cx="376" cy="244" r="30"/><circle cx="376" cy="324" r="30"/>
+  </g>
+  <circle cx="376" cy="404" r="30" fill="#f97316" filter="url(#glow)"/>
+  <!-- equals sign on the orange key -->
+  <rect x="360" y="394" width="32" height="6" rx="3" fill="#ffffff"/>
+  <rect x="360" y="408" width="32" height="6" rx="3" fill="#ffffff"/>
+</svg>
