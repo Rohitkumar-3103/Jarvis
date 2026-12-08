@@ -260,16 +260,28 @@ document.querySelectorAll('.key').forEach(btn => {
     });
 });
 
+function flashKey(val, act) {
+    const selector = val !== undefined ? `.key[data-val="${CSS.escape(val)}"]` : `.key[data-act="${CSS.escape(act)}"]`;
+    const btn = document.querySelector(selector);
+    if (!btn) return;
+    btn.classList.add('active-keyboard');
+    setTimeout(() => btn.classList.remove('active-keyboard'), 140);
+}
+
 document.addEventListener('keydown', (e) => {
     if (currentMode !== 'basic' && currentMode !== 'scientific') return;
     if (/^[0-9+\-*/().%^]$/.test(e.key)) {
+        flashKey(e.key, undefined);
         handleKeypadAction(e.key, undefined, undefined);
     } else if (e.key === 'Enter' || e.key === '=') {
         e.preventDefault();
+        flashKey(undefined, 'equals');
         handleKeypadAction(undefined, undefined, 'equals');
     } else if (e.key === 'Backspace') {
+        flashKey(undefined, 'backspace');
         handleKeypadAction(undefined, undefined, 'backspace');
     } else if (e.key === 'Escape') {
+        flashKey(undefined, 'clear');
         handleKeypadAction(undefined, undefined, 'clear');
     }
 });
