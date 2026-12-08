@@ -751,7 +751,7 @@ body.light-mode .theme-toggle-btn .sun-icon {
 
 .history-expr {
     font-family: var(--font-mono);
-    font-size: 0.94rem;
+    font-size: 1.08rem;
     color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -760,7 +760,7 @@ body.light-mode .theme-toggle-btn .sun-icon {
 
 .history-res {
     font-family: var(--font-hud);
-    font-size: 1.12rem;
+    font-size: 1.18rem;
     font-weight: 700;
     color: var(--text-main);
 }
