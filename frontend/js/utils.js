@@ -329,14 +329,16 @@ function showSystemConfirm(message) {
 // Global UI Modal & Side Drawer Control Functions
 let reactorTelemetryInterval = null;
 let isReactorOverdrive = false;
+let reactor3DAnimId = null;
 
 function openLogoZoomModal() {
     const modal = document.getElementById('logo-zoom-modal');
     if (!modal) return;
     modal.style.display = 'flex';
     
-    // Start live telemetry fluctuation
+    // Start live telemetry fluctuation & 3D wireframe sphere
     startReactorTelemetryStream();
+    startReactor3DCanvas();
 }
 
 function closeLogoZoomModal() {
@@ -344,16 +346,222 @@ function closeLogoZoomModal() {
     if (!modal) return;
     modal.style.display = 'none';
 
-    // Clear live telemetry interval
+    // Clear live telemetry interval & 3D animation
     if (reactorTelemetryInterval) {
         clearInterval(reactorTelemetryInterval);
         reactorTelemetryInterval = null;
     }
+    stopReactor3DCanvas();
 
     // Reset overdrive if enabled
     if (isReactorOverdrive) {
         toggleReactorOverdrive(false);
     }
+}
+
+function stopReactor3DCanvas() {
+    if (reactor3DAnimId) {
+        cancelAnimationFrame(reactor3DAnimId);
+        reactor3DAnimId = null;
+    }
+}
+
+function startReactor3DCanvas() {
+    stopReactor3DCanvas();
+    const canvas = document.getElementById('reactor-3d-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const parseColor = (raw) => {
+        const c = (raw || '#00f0ff').trim();
+        if (c.startsWith('#') && c.length >= 7) {
+            return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+        }
+        const m = c.match(/\d+/g);
+        if (m && m.length >= 3) return [Number(m[0]), Number(m[1]), Number(m[2])];
+        return [0, 240, 255];
+    };
+
+    let rotY = 0, rotX = 0.25, zoom = 1.0;
+    let dragging = false, lastX = 0, lastY = 0, t = 0;
+
+    canvas.onmousedown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
+    const onMouseMove = (e) => {
+        if (!dragging) return;
+        rotY += (e.clientX - lastX) * 0.012;
+        rotX += (e.clientY - lastY) * 0.008;
+        rotX = Math.max(-1.2, Math.min(1.2, rotX));
+        lastX = e.clientX;
+        lastY = e.clientY;
+    };
+    const onMouseUp = () => { dragging = false; };
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+
+    canvas.ontouchstart = (e) => {
+        dragging = true;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        e.preventDefault();
+    };
+    canvas.ontouchmove = (e) => {
+        if (!dragging) return;
+        rotY += (e.touches[0].clientX - lastX) * 0.012;
+        rotX += (e.touches[0].clientY - lastY) * 0.008;
+        rotX = Math.max(-1.2, Math.min(1.2, rotX));
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        e.preventDefault();
+    };
+    canvas.ontouchend = () => { dragging = false; };
+
+    canvas.onwheel = (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.65, Math.min(1.65, zoom - e.deltaY * 0.001));
+    };
+
+    const draw = () => {
+        const modal = document.getElementById('logo-zoom-modal');
+        if (!modal || modal.style.display === 'none') {
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+            reactor3DAnimId = null;
+            return;
+        }
+
+        const W = canvas.width = canvas.offsetWidth || 440;
+        const H = canvas.height = canvas.offsetHeight || 330;
+        const cx = W / 2, cy = H / 2;
+        const rad = Math.min(W, H) * 0.22 * zoom;
+
+        const logoEl = document.getElementById('reactor-3d-logo');
+        if (logoEl) {
+            logoEl.style.transform = `translate(-50%, -50%) scale(${zoom})`;
+        }
+
+        const themeRaw = getComputedStyle(document.documentElement).getPropertyValue('--theme-primary');
+        const [r, g, b] = parseColor(themeRaw);
+        const col = `${r},${g},${b}`;
+
+        ctx.clearRect(0, 0, W, H);
+        t += dragging ? 0.006 : 0.014;
+        if (!dragging) rotY += 0.009;
+
+        const rot3d = (x, y, z) => {
+            const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
+            const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
+            const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
+            const z2 = y * Math.sin(rotX) + z1 * Math.cos(rotX);
+            const sc = 320 / (320 + z2);
+            return [cx + x1 * sc, cy + y2 * sc];
+        };
+
+        // Outer ambient glow
+        const og = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad * 2.2);
+        og.addColorStop(0, `rgba(${col},0.16)`);
+        og.addColorStop(0.5, `rgba(${col},0.05)`);
+        og.addColorStop(1, 'transparent');
+        ctx.fillStyle = og;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3D Wireframe Sphere (Latitude & Longitude)
+        const S = 12;
+        for (let lat = 0; lat <= S; lat++) {
+            const phi = (lat / S) * Math.PI;
+            ctx.beginPath();
+            for (let lon = 0; lon <= S * 2; lon++) {
+                const th = (lon / (S * 2)) * Math.PI * 2;
+                const [px, py] = rot3d(
+                    rad * Math.sin(phi) * Math.cos(th),
+                    rad * Math.cos(phi),
+                    rad * Math.sin(phi) * Math.sin(th)
+                );
+                if (lon === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = `rgba(${col},0.25)`;
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+        }
+        for (let lon = 0; lon < S * 2; lon++) {
+            const th = (lon / (S * 2)) * Math.PI * 2;
+            ctx.beginPath();
+            for (let lat = 0; lat <= S; lat++) {
+                const phi = (lat / S) * Math.PI;
+                const [px, py] = rot3d(
+                    rad * Math.sin(phi) * Math.cos(th),
+                    rad * Math.cos(phi),
+                    rad * Math.sin(phi) * Math.sin(th)
+                );
+                if (lat === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = `rgba(${col},0.16)`;
+            ctx.lineWidth = 0.55;
+            ctx.stroke();
+        }
+
+        // Glowing inner plasma orb
+        const sg = ctx.createRadialGradient(cx - rad * 0.25, cy - rad * 0.25, 0, cx, cy, rad * 0.72);
+        sg.addColorStop(0, `rgba(${col},0.95)`);
+        sg.addColorStop(0.55, `rgba(${col},0.28)`);
+        sg.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(cx + Math.sin(t * 0.45) * 4, cy + Math.cos(t * 0.3) * 3, rad * 0.65 + Math.sin(t) * 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Specular highlight
+        const hl = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, 0, cx - rad * 0.3, cy - rad * 0.3, rad * 0.3);
+        hl.addColorStop(0, 'rgba(255,255,255,0.55)');
+        hl.addColorStop(1, 'transparent');
+        ctx.fillStyle = hl;
+        ctx.beginPath();
+        ctx.arc(cx - rad * 0.3, cy - rad * 0.3, rad * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tilted orbital rings (full bright neon light)
+        [[rad * 1.45, 0.95, 0.38, 1.7], [rad * 1.8, 0.82, 0.28, 1.4], [rad * 2.1, 0.68, 0.22, 1.2]].forEach(([rr, alpha, tilt, lw], i) => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = `rgb(${col})`;
+            ctx.shadowColor = `rgb(${col})`;
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = lw;
+            ctx.translate(cx, cy);
+            ctx.rotate(rotY * 0.55 + t * (0.28 + i * 0.1) + i * 1.2);
+            ctx.scale(1, tilt);
+            ctx.beginPath();
+            ctx.arc(0, 0, rr, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        });
+
+        // Orbiting electron particles on primary ring
+        for (let k = 0; k < 4; k++) {
+            const angle = rotY * 0.55 + t * 0.28 + k * (Math.PI / 2);
+            const rx = Math.cos(angle) * rad * 1.45;
+            const ry = Math.sin(angle) * rad * 1.45 * 0.38;
+            const rotAngle = rotY * 0.55 + t * 0.28;
+            const ox = cx + rx * Math.cos(rotAngle) - ry * Math.sin(rotAngle);
+            const oy = cy + rx * Math.sin(rotAngle) + ry * Math.cos(rotAngle);
+            ctx.save();
+            ctx.globalAlpha = 0.88;
+            ctx.fillStyle = `rgb(${col})`;
+            ctx.shadowColor = `rgb(${col})`;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        reactor3DAnimId = requestAnimationFrame(draw);
+    };
+
+    draw();
 }
 
 function startReactorTelemetryStream() {

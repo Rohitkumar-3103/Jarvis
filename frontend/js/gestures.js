@@ -550,35 +550,126 @@ function drawHandSkeleton(landmarks) {
     gestureCtx.clearRect(0, 0, width, height);
 
     const themeColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-primary').trim() || '#00f0ff';
+    const now = performance.now() * 0.0025;
 
-    // Draw connection lines
-    gestureCtx.strokeStyle = themeColor;
-    gestureCtx.lineWidth = 1.8;
-    gestureCtx.shadowColor = themeColor;
-    gestureCtx.shadowBlur = 6;
+    // 1. Subtle Tactical Micro-Grid & Crosshair
+    gestureCtx.save();
+    gestureCtx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+    gestureCtx.lineWidth = 0.7;
+    const step = 22;
     gestureCtx.beginPath();
-
-    HAND_CONNECTIONS.forEach(([i, j]) => {
-        const p1 = landmarks[i];
-        const p2 = landmarks[j];
-        if (p1 && p2) {
-            gestureCtx.moveTo(p1.x * width, p1.y * height);
-            gestureCtx.lineTo(p2.x * width, p2.y * height);
-        }
-    });
+    for (let gx = step; gx < width; gx += step) {
+        gestureCtx.moveTo(gx, 0);
+        gestureCtx.lineTo(gx, height);
+    }
+    for (let gy = step; gy < height; gy += step) {
+        gestureCtx.moveTo(0, gy);
+        gestureCtx.lineTo(width, gy);
+    }
     gestureCtx.stroke();
+    gestureCtx.restore();
 
-    // Draw joints and fingertip nodes
+    // 2. Holographic Palm Mesh Fill
+    const palmIndices = [0, 1, 5, 9, 13, 17];
+    if (palmIndices.every(idx => landmarks[idx])) {
+        gestureCtx.save();
+        gestureCtx.beginPath();
+        palmIndices.forEach((idx, i) => {
+            const px = landmarks[idx].x * width;
+            const py = landmarks[idx].y * height;
+            if (i === 0) gestureCtx.moveTo(px, py);
+            else gestureCtx.lineTo(px, py);
+        });
+        gestureCtx.closePath();
+        gestureCtx.fillStyle = themeColor;
+        gestureCtx.globalAlpha = 0.07;
+        gestureCtx.fill();
+        gestureCtx.restore();
+    }
+
+    // 3. Dual-Layer Energy Connection Bones
+    const strokeConnections = (lineWidth, alpha, blur) => {
+        gestureCtx.save();
+        gestureCtx.strokeStyle = themeColor;
+        gestureCtx.lineWidth = lineWidth;
+        gestureCtx.lineCap = 'round';
+        gestureCtx.lineJoin = 'round';
+        gestureCtx.globalAlpha = alpha;
+        gestureCtx.shadowColor = themeColor;
+        gestureCtx.shadowBlur = blur;
+        gestureCtx.beginPath();
+        HAND_CONNECTIONS.forEach(([i, j]) => {
+            const p1 = landmarks[i];
+            const p2 = landmarks[j];
+            if (p1 && p2) {
+                gestureCtx.moveTo(p1.x * width, p1.y * height);
+                gestureCtx.lineTo(p2.x * width, p2.y * height);
+            }
+        });
+        gestureCtx.stroke();
+        gestureCtx.restore();
+    };
+    strokeConnections(4.2, 0.24, 12);
+    strokeConnections(1.6, 0.95, 5);
+
+    // 4. Wrist Anchor, Joint Nodes & Fingertip Targeting Reticles
     landmarks.forEach((pt, index) => {
         const x = pt.x * width;
         const y = pt.y * height;
         const isFingertip = [4, 8, 12, 16, 20].includes(index);
+        const isWrist = index === 0;
 
-        gestureCtx.beginPath();
-        gestureCtx.arc(x, y, isFingertip ? 3.5 : 2, 0, Math.PI * 2);
-        gestureCtx.fillStyle = isFingertip ? '#ffffff' : themeColor;
-        gestureCtx.shadowBlur = isFingertip ? 10 : 4;
-        gestureCtx.fill();
+        gestureCtx.save();
+        gestureCtx.shadowColor = themeColor;
+
+        if (isFingertip) {
+            // Rotating outer targeting arc
+            gestureCtx.strokeStyle = themeColor;
+            gestureCtx.lineWidth = 1.2;
+            gestureCtx.globalAlpha = 0.85;
+            gestureCtx.shadowBlur = 8;
+            gestureCtx.beginPath();
+            gestureCtx.arc(x, y, 6.2, now + index, now + index + Math.PI * 1.35);
+            gestureCtx.stroke();
+
+            // Bright white fingertip core
+            gestureCtx.beginPath();
+            gestureCtx.arc(x, y, 2.7, 0, Math.PI * 2);
+            gestureCtx.fillStyle = '#ffffff';
+            gestureCtx.globalAlpha = 1;
+            gestureCtx.shadowBlur = 10;
+            gestureCtx.fill();
+        } else if (isWrist) {
+            // Concentric wrist anchor ring
+            gestureCtx.strokeStyle = themeColor;
+            gestureCtx.lineWidth = 1.2;
+            gestureCtx.globalAlpha = 0.75;
+            gestureCtx.shadowBlur = 8;
+            gestureCtx.beginPath();
+            gestureCtx.arc(x, y, 5.5, 0, Math.PI * 2);
+            gestureCtx.stroke();
+
+            gestureCtx.beginPath();
+            gestureCtx.arc(x, y, 2.4, 0, Math.PI * 2);
+            gestureCtx.fillStyle = '#ffffff';
+            gestureCtx.fill();
+        } else {
+            // Joint node with subtle outer halo
+            gestureCtx.beginPath();
+            gestureCtx.arc(x, y, 3.6, 0, Math.PI * 2);
+            gestureCtx.fillStyle = themeColor;
+            gestureCtx.globalAlpha = 0.22;
+            gestureCtx.fill();
+
+            gestureCtx.beginPath();
+            gestureCtx.arc(x, y, 2, 0, Math.PI * 2);
+            gestureCtx.fillStyle = themeColor;
+            gestureCtx.globalAlpha = 0.95;
+            gestureCtx.shadowBlur = 5;
+            gestureCtx.fill();
+        }
+
+        gestureCtx.restore();
     });
 }
 

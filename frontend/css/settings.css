@@ -282,6 +282,20 @@
     color: rgba(0, 240, 255, 0.35) !important;
 }
 
+#custom-prompt-btn-cancel {
+    background: rgba(255, 75, 75, 0.08);
+    border: 1px solid rgba(255, 75, 75, 0.45);
+    color: #ff6b6b;
+    box-shadow: 0 0 8px rgba(255, 75, 75, 0.12);
+}
+
+#custom-prompt-btn-cancel:hover {
+    background: rgba(255, 50, 50, 0.85);
+    border-color: #ff4b4b;
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(255, 50, 50, 0.65);
+}
+
 /* BIOMETRIC TOGGLE ROW */
 .settings-toggle-row {
     display: flex;

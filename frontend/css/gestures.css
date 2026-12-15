@@ -98,16 +98,43 @@
 }
 
 .gesture-ctrl-btn {
-    background: none;
-    border: none;
-    color: var(--text-secondary, #94a3b8);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.28);
+    color: var(--theme-primary, #00f0ff);
     cursor: pointer;
     font-size: 0.72rem;
-    padding: 2px 4px;
-    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
 }
 .gesture-ctrl-btn:hover {
-    color: var(--theme-primary, #00f0ff);
+    background: rgba(0, 240, 255, 0.22);
+    border-color: var(--theme-primary, #00f0ff);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+    transform: scale(1.08);
+}
+
+.gesture-ctrl-btn.close {
+    background: rgba(255, 75, 75, 0.08);
+    border: 1px solid rgba(255, 75, 75, 0.3);
+    color: #ff6b6b;
+    box-shadow: 0 0 8px rgba(255, 75, 75, 0.2);
+}
+.gesture-ctrl-btn.close:hover {
+    color: #ffffff;
+    border-color: #ff3333;
+    background: rgba(255, 50, 50, 0.35);
+    box-shadow: 0 0 14px rgba(255, 50, 50, 0.7);
+    transform: rotate(90deg) scale(1.1);
+}
+.gesture-ctrl-btn.close:active {
+    transform: rotate(90deg) scale(0.95);
 }
 
 /* Skeleton Canvas & Preview */
